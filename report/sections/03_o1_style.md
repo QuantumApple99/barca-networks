@@ -1,10 +1,8 @@
 # 3. O1: Did the Two Styles Really Differ?
 
-<!-- Draft W2, 2026-11-16. Numbers from notebooks/02_O1_style.py (pre-registered test) and notebooks/02b_O1_explore_hubs.py (exploratory). Decision IDs refer to docs/DECISIONS.md. Edit into your own voice. -->
-
 ## 3.1 Method
 
-For every match we compute five metrics on each team's starting-XI pass network (Section 2.3). We then take **Barcelona's value minus the opponent's** in the same match, which removes anything shared by both teams on the day: pitch, weather, referee, game state.
+For every match I compute five metrics on each team's starting-XI pass network (Section 2.3). I then take **Barcelona's value minus the opponent's** in the same match, which removes anything shared by both teams on the day: pitch, weather, referee, game state.
 
 | Metric | Plain meaning | Hypothesis | Predicted change, Luis Enrique − Guardiola |
 |---|---|---|---|
@@ -18,7 +16,7 @@ For every match we compute five metrics on each team's starting-XI pass network 
 
 - **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided; D27).
 - **Uncertainty:** a stratified bootstrap 95% confidence interval (10,000 resamples).
-- **Multiple testing:** Benjamini–Hochberg across the five metrics.
+- **Multiple testing:** Benjamini–Hochberg [12] across the five metrics.
 
 All of these rules, and the decision rule below, were fixed and committed to the public repository before any comparison between eras was run (D15, D27–D32).
 
@@ -38,9 +36,9 @@ All of these rules, and the decision rule below, were fixed and committed to the
 
 The two smallest p-values sit at the permutation floor of 1/10,001: not one of the 10,000 shuffles produced a difference as large. An ordinary regression of each metric on era, home/away and opponent position (HC3 standard errors) gives era coefficients within 0.001 of T for every metric.
 
-**Verdict under the pre-registered rule: H1 is not supported; H2 is not supported.**
+**Verdict under the pre-registered rule: H1 is not supported; H2 is not supported.** Figure 2 plots T with its confidence interval for each metric, and Appendix Figure A1 shows the seven season means that the season condition uses.
 
-<!-- Figure: report/figures/o1_forest.png (T with 95% CI per metric). Figure: report/figures/o1_season_means.png (season means, midpoint line). -->
+![Figure 2. Era effect T (Luis Enrique minus Guardiola, Barça minus opponent) per metric with 95% bootstrap confidence intervals. The predicted sign is shown for each metric.](../figures/o1_forest.png)
 
 ## 3.3 What the results say
 
@@ -52,7 +50,7 @@ The two smallest p-values sit at the permutation floor of 1/10,001: not one of t
 - 2014/15, Luis Enrique's first and treble-winning season, still looks like a Guardiola side on both M3 (0.116, above the 0.080 midpoint) and M4 (−0.054, below the −0.040 midpoint).
 - On the Guardiola side, 2009/10 already falls on the Luis Enrique side of the midpoint for M3 (0.053), as does 2008/09 for M4 (+0.002).
 
-The eras overlap, and the change looks gradual rather than a clean break at the coaching change. Under our rule this means the shift isn't consistent enough to count as support.
+The eras overlap, and the change looks gradual rather than a clean break at the coaching change. Under my rule this means the shift isn't consistent enough to count as support.
 
 **Progressive passing (M5) did not change.** Relative to opponents, both sides moved the ball forward at similar rates.
 
@@ -60,7 +58,7 @@ The eras overlap, and the change looks gradual rather than a clean break at the 
 
 *This analysis was not pre-registered. It describes the result above and does not test anything.*
 
-To see where Guardiola-era concentration came from, we recorded which Barcelona starter had the highest PageRank and the highest betweenness in each match.
+To see where Guardiola-era concentration came from, I recorded which Barcelona starter had the highest PageRank and the highest betweenness in each match.
 
 | | Guardiola (136 matches) | Luis Enrique (110 matches) |
 |---|---|---|
@@ -68,11 +66,4 @@ To see where Guardiola-era concentration came from, we recorded which Barcelona 
 | Most frequent top-betweenness player | Xavi: 46% (Iniesta 8%) | Mascherano 21%, Alba 16%, Piqué 13% |
 | Mean of each match's highest PageRank | 0.153 | 0.136 |
 
-Under Guardiola, the passing network had one dominant hub, Xavi. Under Luis Enrique, the hub role rotated among several players, and Messi became the top PageRank player in 19 matches, up from 3. So "tiki-taka", in these data, means *circulation through a central organizer*, not an evenly shared ball. That is a sharper description than the popular one, and it is consistent with the single-match illustration in our proposal (Fig. 1: Gini 0.230 in 2010 vs 0.170 in 2015, with Xavi as the hub).
-
-## 3.5 Caveats
-
-- **Observational.** Era bundles the coach with the squad, as Xavi aged and left in 2015 and Suárez and Neymar arrived. We describe differences and claim no causes.
-- **Coverage.** Outside 2015/16, the data covers mainly matches Messi played, and 2008/09 lacks both Mallorca matches (Section 2.1).
-- **Non-independent matches.** Matches within a season share a squad and form, so match-level p-values may be somewhat optimistic. The season condition is the guard against this, and it is exactly where M3 and M4 fail.
-- **Robustness.** The alternative network window, the short-window exclusion and the set-piece exclusion are reported in Section 6.
+Under Guardiola, the passing network had one dominant hub, Xavi. Under Luis Enrique, the hub role rotated among several players, and Messi became the top PageRank player in 19 matches, up from 3. So "tiki-taka", in these data, means *circulation through a central organizer*, not an evenly shared ball. That is a sharper description than the popular one, and it is consistent with the single-match illustration in my proposal (Figure 1: Gini 0.230 in 2010 vs 0.170 in 2015, with Xavi as the hub).

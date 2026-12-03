@@ -1,8 +1,6 @@
 # 6. Robustness
 
-<!-- Draft W4, 2026-12-03. Numbers from notebooks/05_robustness.py (report/tables/robust_o1*.csv, robust_o2.csv). Variant (b) independently re-run by the manager. Decision IDs refer to docs/DECISIONS.md. -->
-
-All checks below were listed before they were run (D46). They are descriptive: they show how much the main results depend on our analysis choices, and they cannot overturn the pre-registered verdicts.
+All checks below were listed before they were run (D46). They are descriptive: they show how much the main results depend on my analysis choices, and they cannot overturn the pre-registered verdicts.
 
 ## 6.1 O1: team style in the main analysis and seven variants
 
@@ -25,10 +23,8 @@ What holds, and what doesn't:
 - **The headline reversal is the most robust result in the study.** M1 and M2 are significant opposite to the prediction in the main analysis and all seven variants (BH p ≤ 0.009 throughout). Guardiola's Barcelona was the more hub-centred team however the networks are built.
 - **M4, front-line reception, is stable.** It shows a higher share under Luis Enrique in every variant (T between +0.036 and +0.043; BH p 0.012–0.034).
 - **M5, progressive passing, shows no difference in any variant.** The closest is (c), without set pieces, at BH p = 0.099.
-- **M3, midfield triangle share, is fragile.** It keeps its predicted sign everywhere, but loses significance in four variants: the either-team window (p_BH 0.066), dropping short windows (0.109), dropping set pieces (0.109), and the stricter edge threshold of 5 (0.064). It strengthens with the looser threshold of 2 (0.002). The triangle result therefore depends on how a "triangle" and a "window" are defined, and we don't treat it as a finding.
-- **The verdicts never change.** H1 and H2 are not supported under every variant.
-
-<!-- Figure: report/figures/robust_o1.png (T and 95% CI per metric under each variant). -->
+- **M3, midfield triangle share, is fragile.** It keeps its predicted sign everywhere, but loses significance in four variants: the either-team window (p_BH 0.066), dropping short windows (0.109), dropping set pieces (0.109), and the stricter edge threshold of 5 (0.064). It strengthens with the looser threshold of 2 (0.002). The triangle result therefore depends on how a "triangle" and a "window" are defined, and I don't treat it as a finding.
+- **The verdicts never change.** H1 and H2 are not supported under every variant. Appendix Figure A3 shows T and its interval for every metric and variant.
 
 ## 6.2 O2: player roles under five variants
 
