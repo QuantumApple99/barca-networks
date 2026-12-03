@@ -26,6 +26,18 @@ def view_networks():
     st.header("Pass networks: how did Barça pass in a given match?")
     st.caption("Each dot is a starter, placed where he touched the ball on average. Bigger dot = more central to the "
                "passing (PageRank). Lines join players who exchanged at least 3 passes; thicker = more passes.")
+    with st.expander("How to read this view", expanded=False):
+        st.markdown(
+            "- **Pitch:** both teams attack upward, so the left of the picture is each team's left side.\n"
+            "- **Dot** = a starter at his average touch position. **Bigger dot** = higher PageRank: the ball tends "
+            "to end up with him (a hub).\n"
+            "- **Line** = at least 3 passes between two players; thicker = more. Hover for the count each way.\n"
+            "- The network covers only the time before the team's first substitution (shown below the pitches).\n"
+            "- **Look for:** one dominant dot or several equal ones? A dense midfield web, or play funnelled to the "
+            "forwards? Compare the 2010 Clásico (Xavi as hub) with the March 2015 Clásico.\n"
+            "- **Metrics table:** M1–M5 for both teams and *Barça minus opponent*, which cancels whatever both "
+            "teams shared that day. **Box plots:** each era's spread of that difference; the star is this match.\n"
+            "- **Single matches only illustrate.** The tested finding is in *Era-level result* at the bottom.")
     M = C.load_matches()
     c1, c2, c3 = st.columns([1, 1, 3])
     era = c1.selectbox("Era", ["Guardiola", "Luis Enrique"], key="o1_era")
@@ -98,6 +110,18 @@ def view_roles():
     st.caption("Each dot is one player-season (101 in total, 900+ minutes) described by 25 passing features and "
                "squeezed into two dimensions (PCA). Players close together pass in similar ways; colours are "
                "the roles found by k-means clustering.")
+    with st.expander("How to read this view", expanded=False):
+        st.markdown(
+            "- **Dot** = one player-season (e.g. Xavi 2010/11). **Colour** = role found by clustering; "
+            "**shape** = era (circle Guardiola, triangle Luis Enrique).\n"
+            "- **The axes read like a pitch:** left↔right runs from final-third play to deep build-up; "
+            "the vertical axis runs from the right lane to the left lane.\n"
+            "- **Close dots pass alike,** whatever their listed position: Messi sits with Rakitić, "
+            "Busquets with Xavi.\n"
+            "- **Inspect a player-season** to see why: the bars show how far above or below average he is on "
+            "each feature; the heatmaps show where he makes and receives passes.\n"
+            "- **Role mix by era** (bottom) is the tested comparison: p = 1/35 means the real split of seasons "
+            "into eras is the most extreme of all 35 possible splits.")
     R = C.load_roles()
     f1, f2, f3 = st.columns([1, 2, 2])
     eras = f1.multiselect("Era", ["Guardiola", "Luis Enrique"], default=["Guardiola", "Luis Enrique"], key="o2_era")
@@ -142,6 +166,16 @@ def view_similar():
     st.caption("A player's era profile is his minute-weighted average passing profile in that era. Pick a player "
                "and an era to see who in the other era passed most like him (cosine similarity: 1 = same "
                "pattern, 0 = unrelated).")
+    with st.expander("How to read this view", expanded=False):
+        st.markdown(
+            "- **Similarity** (cosine): 1 = identical passing pattern, 0 = unrelated. Roughly: above 0.8 is a "
+            "close match, below 0.5 a weak one.\n"
+            "- **Contribution bars** show which features make two players similar.\n"
+            "- **Drift chart:** how much each player who played in both eras changed; longer bar = more change. "
+            "Error bars are uncertainty, so overlapping bars mean *not clearly different*.\n"
+            "- **Successor tabs:** Xavi's best match is only 0.42, so nobody replaced Xavi; his job was shared "
+            "out. Puyol, Villa and Pedro all have matches above 0.83.\n"
+            "- Similar profiles do not mean the club planned a replacement.")
     P = C.load_profiles()
     pid_name = P.reset_index().drop_duplicates("player_id").set_index("player_id").player.map(C.display_name)
     mins = P.reset_index().groupby("player_id").minutes.sum()
