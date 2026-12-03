@@ -1,0 +1,9 @@
+variant,M1,M2,M3,M4,M5,season_cond_pass,H1,H2,b_dropped_matches,d_dropped_2015_16
+main,−,−,+,+,0,none,not supported,not supported,,
+a_either_window,−,−,0,+,0,none,not supported,not supported,,
+b_drop_short_windows,−,−,0,+,0,none,not supported,not supported,27.0,
+c_no_set_pieces,−,−,0,+,0,none,not supported,not supported,,
+d_messi_2015_16,−,−,+,+,0,none,not supported,not supported,,5.0
+e_M3_edge2,−,−,+,+,0,none,not supported,not supported,,
+e_M3_edge5,−,−,0,+,0,none,not supported,not supported,,
+f_tiers_6_14,−,−,+,+,0,none,not supported,not supported,,

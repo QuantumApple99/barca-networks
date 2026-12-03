@@ -1,0 +1,13 @@
+reference,rank,candidate,similarity,candidate_LE_role,top_features,boot_top3_freq,candidate_id
+Xavi,1,Busquets,0.4226339902234484,Deep-lying playmaker,recv_11 (+0.102); made_11 (+0.098); passes_made_p90 (+0.067),0.995,5203
+Xavi,2,Messi,0.3599797097505722,Advanced playmaker,pagerank_n (+0.097); passes_recv_p90 (+0.046); made_21 (+0.041),0.97,5503
+Xavi,3,Iniesta,0.3227414754595704,Deep-lying playmaker,passes_recv_p90 (+0.124); pagerank_n (+0.120); betweenness (+0.088),0.47,5216
+Puyol,1,Bartra,0.8585963168684351,Ball-playing centre-back,recv_01 (+0.102); made_01 (+0.098); forward_share (+0.073),0.985,7068
+Puyol,2,Piqué,0.6774087731135937,Ball-playing centre-back,recv_01 (+0.140); made_01 (+0.139); made_02 (+0.089),0.72,5213
+Puyol,3,Mascherano,0.6649919002375158,Ball-playing centre-back,made_01 (+0.126); recv_01 (+0.114); mean_pass_length (+0.071),0.785,5506
+Villa,1,Pedro,0.8314831875238079,Advanced forward,pagerank_n (+0.106); forward_share (+0.094); passes_made_p90 (+0.079),0.915,3958
+Villa,2,Suárez,0.8091837979616483,Advanced forward,recv_21 (+0.135); passes_made_p90 (+0.116); made_21 (+0.084),0.945,5246
+Villa,3,Arda,0.785956442055983,Advanced forward,made_20 (+0.164); recv_20 (+0.147); passes_made_p90 (+0.069),0.625,11094
+Pedro,1,D. Suárez,0.8662325163550806,Advanced playmaker,betweenness (+0.150); pagerank_n (+0.106); forward_share (+0.105),0.945,6609
+Pedro,2,André Gomes,0.6745793814212647,Advanced playmaker,betweenness (+0.138); pagerank_n (+0.126); made_22 (+0.083),0.495,10802
+Pedro,3,Suárez,0.6713116337653038,Advanced forward,forward_share (+0.089); betweenness (+0.074); passes_made_p90 (+0.074),0.85,5246
