@@ -295,6 +295,23 @@ def era_role_mix_test(labels, minutes, seasons, eras, k=None):
 
 
 # ------------------------------------------------------------------ whole analysis for a feature set
+# D45: established tactical names for the D41 clusters (numbered by size). check_role_names()
+# guards the mapping: each name's anchor player-season must sit in that cluster.
+ROLE_NAMES = {1: "Deep-lying playmaker", 2: "Advanced forward", 3: "Ball-playing centre-back",
+              4: "Left-sided full-back/defender", 5: "Advanced playmaker", 6: "Attacking full-back"}
+ROLE_ANCHORS = {1: ("Busquets", "2015/2016"), 2: ("Suárez", "2015/2016"), 3: ("Piqué", "2015/2016"),
+                4: ("Jordi Alba", "2015/2016"), 5: ("Messi", "2014/2015"), 6: ("Alves", "2011/2012")}
+
+
+def check_role_names(units, labels):
+    """Raise if any anchor player-season is not in the cluster its role name assumes."""
+    labels = np.asarray(labels)
+    for c, (who, season) in ROLE_ANCHORS.items():
+        m = (units.player.str.contains(who) & (units.season == season)).to_numpy()
+        assert m.sum() == 1, f"anchor {who} {season} not found uniquely"
+        assert labels[m][0] == c, f"{who} {season} is in Role {labels[m][0]}, expected Role {c} ({ROLE_NAMES[c]})"
+
+
 BASE_N_INIT = 1000  # D41: the official fit is the lowest-inertia solution over 1,000 starts
 
 
