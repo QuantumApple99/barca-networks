@@ -1,0 +1,12 @@
+item,value,result
+messi_drift_largest_of_core5,True,PASS
+messi_drift,0.09220149916800191,
+busquets_drift,0.0340857827602018,
+population_median_drift,0.07412833113319994,
+population_size,9,
+busquets_below_median,True,PASS
+SANITY_CHECK_OVERALL,True,PASS
+boot_share_sanity_passes,0.52,
+boot_share_messi_first_of_core5,0.525,
+boot_share_busquets_below_median,0.985,
+n_boot,200,
