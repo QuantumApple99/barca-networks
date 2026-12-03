@@ -35,7 +35,7 @@ ROLE_COLOURS = {
     "Attacking full-back": "#56B4E9",
 }
 ROLE_ORDER = list(ROLE_COLOURS)
-ERA_COLOURS = {"Guardiola": "#A50044", "Luis Enrique": "#004D98"}
+ERA_COLOURS = {"Guardiola": "#2E86AB", "Luis Enrique": "#E07A1F"}   # distinct from team colours
 ERA_SYMBOLS = {"Guardiola": "circle", "Luis Enrique": "diamond"}
 BARCA_COL, OPP_COL = "#A50044", "#5F6B76"
 
@@ -44,8 +44,25 @@ METRIC_INFO = {
     "M2": ("Betweenness centralization", "How much play must pass through one bridge player"),
     "M3": ("Midfield triangle share", "Share of passing triangles formed by central players"),
     "M4": ("Front-line reception share", "Share of passes received by the forward line"),
-    "M5": ("Progressive pass share", "Share of forward-zone passes that gain >= 25% toward goal"),
+    "M5": ("Progressive pass share", "Share of forward-zone passes that gain ≥ 25% toward goal"),
 }
+
+# ------------------------------------------------------------------ shared figure style
+FONT = "Source Sans Pro, Helvetica, Arial, sans-serif"
+INK, GRID, ZERO = "#1F2430", "#E6E9EF", "#B8BEC9"
+
+
+def style_fig(fig, height=None, margin=None, **layout):
+    """The one plotly style used by every figure: white background, light grid, same font and margins."""
+    fig.update_layout(template="plotly_white", paper_bgcolor="white", plot_bgcolor="white",
+                      font=dict(family=FONT, size=12, color=INK),
+                      margin=margin or dict(l=10, r=10, t=40, b=10), **layout)
+    if height:
+        fig.update_layout(height=height)
+    fig.update_xaxes(gridcolor=GRID, zerolinecolor=ZERO, automargin=True, linecolor=GRID)
+    fig.update_yaxes(gridcolor=GRID, zerolinecolor=ZERO, automargin=True, linecolor=GRID)
+    return fig
+
 
 # ------------------------------------------------------------------ names
 _EXTRA = {"José Manuel Pinto Colorado": "Pinto", "Víctor Valdés Arribas": "Valdés",
@@ -171,6 +188,16 @@ def feature_label(f):
             "forward_share": "Forward-pass share"}[f]
 
 
+def short_feature_label(f):
+    """Compact feature name for tables."""
+    if f.startswith(("made_", "recv_")):
+        c, r = int(f[-2]), int(f[-1])
+        return f"{'Made' if f[0] == 'm' else 'Recv'} {_X[c].replace(' third', '')} {_Y[r]}"
+    return {"pagerank_n": "PageRank", "betweenness": "Betweenness", "passes_made_p90": "Passes made/90",
+            "passes_recv_p90": "Passes recv/90", "progressive_share": "Progressive share",
+            "mean_pass_length": "Pass length", "forward_share": "Forward share"}[f]
+
+
 def feature_group(f):
     if f in roles.CENTRALITY:
         return "Centrality"
@@ -233,7 +260,7 @@ def team_network(xi, ed, tc, team_id):
 
 
 def network_figure(nodes, edges, colour, wmax, prmax, title):
-    """One pitch with nodes at mean touch location (area ∝ PageRank) and edges with >= 3 passes."""
+    """One pitch with nodes at mean touch location (area ∝ PageRank) and edges with ≥ 3 passes."""
     fig = go.Figure()
     style_pitch(fig)
     e = edges[edges.weight >= MIN_EDGE]
@@ -252,37 +279,73 @@ def network_figure(nodes, edges, colour, wmax, prmax, title):
             line=dict(color=colour, width=0.8 + 6.5 * tot / (2 * wmax)), opacity=0.45,
             hoverinfo="text", hovertext=txt, showlegend=False))
     fig.add_trace(go.Scatter(
-        x=nodes.y, y=nodes.x, mode="markers+text", text=nodes.name, textposition="top center",
-        textfont=dict(size=11, color="#222"),
+        x=nodes.y, y=nodes.x, mode="markers",
         marker=dict(size=nodes.pagerank, sizemode="area", sizeref=2 * prmax / 44 ** 2, sizemin=6, color=colour,
                     line=dict(color="white", width=1.5)),
         hovertext=[f"{n} ({p})<br>PageRank {pr:.3f}" for n, p, pr in zip(nodes.name, nodes.position, nodes.pagerank)],
         hoverinfo="text", showlegend=False))
-    fig.update_layout(title=dict(text=title, font=dict(size=15)), height=620, margin=dict(l=5, r=5, t=45, b=5),
-                      plot_bgcolor="#f3f7f4", paper_bgcolor="rgba(0,0,0,0)")
+    style_fig(fig, height=620, margin=dict(l=5, r=5, t=45, b=5), title=dict(text=title, font=dict(size=16)))
+    fig.update_layout(plot_bgcolor="#F1F5F2")
+    _add_labels(fig, nodes, prmax)
     fig.add_annotation(x=40, y=122, text="attacking ↑", showarrow=False, font=dict(size=10, color="#7a8680"))
     return fig
+
+
+def _add_labels(fig, nodes, prmax):
+    """Name labels just below each node (white halo). A label that would overlap another label or node
+    is moved to the next free spot (above, further below, right, left)."""
+    PXX, PXY, H = 5.7, 4.5, 15                  # approx. pixels per pitch unit (x, y) and label height
+    pts = [dict(px=r.y * PXX, py=r.x * PXY, name=r.name,
+                rad=max(6.0, 44 * np.sqrt(r.pagerank / prmax)) / 2) for r in nodes.sort_values("x").itertuples()]
+    boxes = []                                  # (x0, y0, x1, y1) of placed labels
+
+    def hit(b1, b2):
+        return b1[0] < b2[2] and b2[0] < b1[2] and b1[1] < b2[3] and b2[1] < b1[3]
+    for it in pts:
+        w = 6.4 * len(it["name"]) + 6
+        r = it["rad"]
+        cands = [(0, -(r + 9)), (0, r + 9), (0, -(r + 9 + H)), (r + w / 2 + 2, 0), (-(r + w / 2 + 2), 0),
+                 (0, r + 9 + H)]
+        node_boxes = [(o["px"] - o["rad"], o["py"] - o["rad"], o["px"] + o["rad"], o["py"] + o["rad"])
+                      for o in pts if o is not it]
+        pick = cands[0]
+        for dx, dy in cands:
+            bx = (it["px"] + dx - w / 2, it["py"] + dy - H / 2, it["px"] + dx + w / 2, it["py"] + dy + H / 2)
+            if not any(hit(bx, o) for o in boxes + node_boxes):
+                pick = (dx, dy)
+                break
+        dx, dy = pick
+        boxes.append((it["px"] + dx - w / 2, it["py"] + dy - H / 2, it["px"] + dx + w / 2, it["py"] + dy + H / 2))
+        fig.add_annotation(x=it["px"] / PXX, y=it["py"] / PXY, text=it["name"], showarrow=False, xshift=dx, yshift=dy,
+                           font=dict(size=11, color=INK), bgcolor="rgba(255,255,255,0.75)", borderpad=1)
 
 
 def distribution_figure(diffs, match_id):
     """Where this match's Barça − opponent difference sits within each era's distribution (box + star)."""
     row = diffs[diffs.match_id == match_id].iloc[0]
-    fig = make_subplots(rows=1, cols=5, subplot_titles=[METRIC_INFO[f"M{i}"][0] for i in range(1, 6)],
-                        horizontal_spacing=0.05)
+    titles = ["M1 Gini", "M2 Centralization", "M3 Triangles", "M4 Front line", "M5 Progressive"]
+    fig = make_subplots(rows=1, cols=5, subplot_titles=titles, horizontal_spacing=0.06)
+    ticks = {"Guardiola": "Guardiola", "Luis Enrique": "Luis<br>Enrique"}
+    star_shown = False
     for i in range(1, 6):
         m = f"dM{i}"
         for era in ("Guardiola", "Luis Enrique"):
             d = diffs[diffs.era == era][m].dropna()
-            fig.add_trace(go.Box(y=d, name=era.split()[0], marker_color=ERA_COLOURS[era], boxpoints=False,
-                                 showlegend=False, line=dict(width=1.5), hoverinfo="skip"), row=1, col=i)
+            fig.add_trace(go.Box(y=d, x=[ticks[era]] * len(d), name=era, marker_color=ERA_COLOURS[era],
+                                 boxpoints=False, showlegend=False, line=dict(width=1.5), hoverinfo="skip"),
+                          row=1, col=i)
         if pd.notna(row[m]):
-            fig.add_trace(go.Scatter(x=[row.era.split()[0]], y=[row[m]], mode="markers", showlegend=False,
-                                     marker=dict(symbol="star", size=15, color="#FFC400",
-                                                 line=dict(color="black", width=1)),
+            fig.add_trace(go.Scatter(x=[ticks[row.era]], y=[row[m]], mode="markers", name="this match",
+                                     showlegend=not star_shown, legendgroup="star",
+                                     marker=dict(symbol="star", size=16, color="#FFC400",
+                                                 line=dict(color="#1F2430", width=1.2)),
                                      hovertemplate=f"this match: {row[m]:+.3f}<extra></extra>"), row=1, col=i)
-    fig.update_annotations(font_size=11)
-    fig.update_layout(height=300, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white")
-    fig.update_yaxes(zeroline=True, zerolinecolor="#bbb", gridcolor="#eee")
+            star_shown = True
+    style_fig(fig, height=340, margin=dict(l=10, r=10, t=70, b=10),
+              legend=dict(orientation="h", x=1, xanchor="right", y=1.22, yanchor="bottom"))
+    fig.update_annotations(font_size=13)
+    fig.update_xaxes(tickfont=dict(size=10))
+    fig.update_yaxes(zeroline=True, zerolinecolor="#6B7280", zerolinewidth=1.2)
     return fig
 
 
@@ -298,7 +361,7 @@ def role_map_figure(df, selected=None, dim_all=None):
             fig.add_trace(go.Scatter(
                 x=d.PC1, y=d.PC2, mode="markers", name=role, legendgroup=role, showlegend=(era == "Guardiola"),
                 marker=dict(color=ROLE_COLOURS[role], symbol=ERA_SYMBOLS[era], size=11,
-                            line=dict(color="white", width=1)),
+                            line=dict(color="white", width=1)), opacity=0.9,
                 customdata=np.c_[d.short, d.season, d.position_group, d.minutes.round(0), d.role_name, d.era],
                 hovertemplate="<b>%{customdata[0]}</b> %{customdata[1]} (%{customdata[5]})<br>"
                               "Position group: %{customdata[2]}<br>Minutes: %{customdata[3]:,.0f}<br>"
@@ -309,14 +372,12 @@ def role_map_figure(df, selected=None, dim_all=None):
                                  marker=dict(size=24, symbol="circle-open", color="black", line=dict(width=3))))
     # symbol legend (era) via dummy traces
     for era, sym in ERA_SYMBOLS.items():
-        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=f"{era} era", legendgroup="era",
+        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=f"{era} era ({ERA_SYMBOLS[era]})", legendgroup="era",
                                  marker=dict(symbol=sym, size=10, color="#666")))
-    fig.update_layout(
-        height=620, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-        xaxis=dict(title="PC1: final-third play  ←  →  deep build-up", zeroline=True, zerolinecolor="#ccc",
-                   gridcolor="#eee"),
-        yaxis=dict(title="PC2: right lane  ←  →  left lane", zeroline=True, zerolinecolor="#ccc", gridcolor="#eee"),
-        legend=dict(orientation="h", y=-0.15))
+    style_fig(fig, height=640, margin=dict(l=10, r=10, t=10, b=10),
+              xaxis=dict(title="PC1: final-third play  ←  →  deep build-up"),
+              yaxis=dict(title="PC2: right lane  ←  →  left lane"),
+              legend=dict(orientation="h", y=-0.14, yanchor="top", x=0.5, xanchor="center", font=dict(size=12)))
     return fig
 
 
@@ -333,26 +394,30 @@ def zprofile_figure(z_row, title):
         s = d[d.group == g]
         fig.add_trace(go.Bar(y=s.feature, x=s.z, orientation="h", name=g, marker_color=GROUP_COLOURS[g],
                              hovertemplate="%{y}: z = %{x:+.2f}<extra></extra>"))
-    fig.update_yaxes(autorange="reversed", categoryorder="array", categoryarray=list(d.feature), tickfont=dict(size=10))
-    fig.update_layout(height=620, margin=dict(l=10, r=10, t=35, b=10), plot_bgcolor="white", bargap=0.25,
-                      title=dict(text=title, font=dict(size=14)), xaxis=dict(title="z-score vs all 101 player-seasons",
-                                                                              zeroline=True, zerolinecolor="#888",
-                                                                              gridcolor="#eee"),
-                      legend=dict(orientation="h", y=-0.1, font=dict(size=10)))
+    fig.update_yaxes(autorange="reversed", categoryorder="array", categoryarray=list(d.feature), tickfont=dict(size=11))
+    style_fig(fig, height=680, margin=dict(l=10, r=10, t=40, b=10), bargap=0.25,
+              title=dict(text=title, font=dict(size=15)),
+              xaxis=dict(title="z-score vs all 101 player-seasons", zerolinecolor="#6B7280"),
+              legend=dict(orientation="h", y=-0.09, yanchor="top", font=dict(size=11)))
     return fig
 
 
 def grid_heatmap_figure(row):
     """3 x 3 pitch heatmaps (attack up, left lane on the left) of where a player-season makes / receives passes."""
     fig = make_subplots(rows=1, cols=2, subplot_titles=["Passes made from", "Passes received at"],
-                        horizontal_spacing=0.08)
+                        horizontal_spacing=0.04)
     for j, pre in enumerate(("made", "recv"), start=1):
         z = np.array([[row[f"{pre}_{c}{r}"] * 100 for r in range(3)] for c in range(3)])   # rows = x band
         fig.add_trace(go.Heatmap(z=z, x=["left", "centre", "right"], y=["own third", "middle", "final third"],
-                                 colorscale="Blues", zmin=0, zmax=45, showscale=False,
+                                 colorscale=[[0, "#F4F6FA"], [1, "#2E75B6"]], zmin=0, zmax=90, showscale=False,
                                  text=[[f"{v:.0f}%" for v in rw] for rw in z], texttemplate="%{text}",
+                                 textfont=dict(size=13, color=INK),
                                  hovertemplate="%{y}, %{x}: %{z:.1f}%<extra></extra>", xgap=3, ygap=3), row=1, col=j)
-    fig.update_layout(height=330, margin=dict(l=10, r=10, t=35, b=10))
+    style_fig(fig, height=330, margin=dict(l=10, r=10, t=40, b=10))
+    fig.update_xaxes(gridcolor="white")
+    fig.update_yaxes(gridcolor="white")
+    fig.update_yaxes(showticklabels=False, row=1, col=2)
+    fig.update_layout(margin=dict(l=70, r=10, t=40, b=10))
     return fig
 
 
@@ -360,11 +425,11 @@ def role_mix_figure(mix):
     fig = go.Figure()
     for col, era in (("share_Guardiola", "Guardiola"), ("share_Luis_Enrique", "Luis Enrique")):
         fig.add_trace(go.Bar(x=mix.role_name, y=mix[col] * 100, name=era, marker_color=ERA_COLOURS[era],
-                             text=[f"{v * 100:.0f}%" for v in mix[col]], textposition="outside",
+                             text=[f"{v * 100:.0f}%" for v in mix[col]], textposition="outside", textfont=dict(color=INK, size=12), cliponaxis=False,
                              hovertemplate="%{x}<br>" + era + ": %{y:.1f}% of minutes<extra></extra>"))
-    fig.update_layout(barmode="group", height=380, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-                      yaxis=dict(title="% of outfield minutes", gridcolor="#eee", range=[0, 40]),
-                      legend=dict(orientation="h", y=1.1))
+    style_fig(fig, height=400, margin=dict(l=10, r=10, t=40, b=10), barmode="group",
+              yaxis=dict(title="% of outfield minutes", range=[0, 40]),
+              legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left"))
     return fig
 
 
@@ -397,10 +462,11 @@ def similar_bar_figure(sim, ref_name, ref_era, other):
     fig = go.Figure(go.Bar(
         y=[f"{s} ({r})" for s, r in zip(sim.short, sim.role)], x=sim.similarity, orientation="h",
         marker_color=[ROLE_COLOURS.get(r, "#888") for r in sim.role], text=[f"{v:.2f}" for v in sim.similarity],
-        textposition="outside", hovertemplate="%{y}<br>cosine similarity %{x:.3f}<extra></extra>"))
-    fig.update_layout(height=60 + 48 * len(sim), margin=dict(l=10, r=40, t=10, b=10), plot_bgcolor="white",
-                      xaxis=dict(title=f"Cosine similarity to {ref_name} ({ref_era} era)", gridcolor="#eee",
-                                 range=[min(0, sim.similarity.min() - 0.05), min(1.05, sim.similarity.max() + 0.15)]))
+        textposition="outside", textfont=dict(color=INK, size=13), cliponaxis=False,
+        hovertemplate="%{y}<br>cosine similarity %{x:.3f}<extra></extra>"))
+    style_fig(fig, height=80 + 48 * len(sim), margin=dict(l=10, r=40, t=10, b=10),
+              xaxis=dict(title=f"Cosine similarity to {ref_name} ({ref_era} era)",
+                         range=[min(0, sim.similarity.min() - 0.05), min(1.05, sim.similarity.max() + 0.2)]))
     return fig
 
 
@@ -409,19 +475,23 @@ def contrib_figure(contrib, name, n=8):
     fig = go.Figure(go.Bar(y=[feature_label(f) for f in s.index], x=s.values, orientation="h",
                            marker_color=[GROUP_COLOURS[feature_group(f)] for f in s.index],
                            hovertemplate="%{y}: %{x:+.3f}<extra></extra>"))
-    fig.update_layout(height=70 + 34 * n, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-                      xaxis=dict(title=f"Contribution to the similarity with {name}", gridcolor="#eee"))
+    style_fig(fig, height=90 + 38 * n, margin=dict(l=10, r=10, t=10, b=10),
+              xaxis=dict(title="Contribution to similarity"))
+    fig.update_yaxes(tickfont=dict(size=11))
     return fig
 
 
 def drift_figure(d):
     d = d.sort_values("drift")
     fig = go.Figure(go.Bar(
-        y=d.player, x=d.drift, orientation="h", marker_color=[ERA_COLOURS["Guardiola"] if c else "#9aa5b1" for c in d["core"]],
+        y=d.player, x=d.drift, orientation="h", showlegend=False,
+        marker_color=[BARCA_COL if c else "#A9B1BD" for c in d["core"]],
         error_x=dict(type="data", symmetric=False, array=d.ci_hi - d.drift, arrayminus=d.drift - d.ci_lo,
-                     color="#444", thickness=1.2),
+                     color="#1F2430", thickness=1.8, width=4),
         hovertemplate="%{y}: drift %{x:.3f}<extra></extra>"))
-    fig.update_layout(height=60 + 38 * len(d), margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-                      xaxis=dict(title="Role drift: cosine distance between the player's two era profiles "
-                                       "(bars: 95% bootstrap interval)", gridcolor="#eee"))
+    for nm, col in (("Core player", BARCA_COL), ("Other player", "#A9B1BD")):
+        fig.add_trace(go.Bar(y=[None], x=[None], name=nm, marker_color=col, orientation="h"))
+    style_fig(fig, height=110 + 34 * len(d), margin=dict(l=10, r=10, t=30, b=10),
+              xaxis=dict(title="Role drift (cosine distance; whiskers: 95% bootstrap interval)"),
+              legend=dict(orientation="h", x=1, xanchor="right", y=1.02, yanchor="bottom"))
     return fig

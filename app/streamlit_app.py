@@ -16,9 +16,11 @@ st.set_page_config(page_title="Barça Pass Networks", page_icon="⚽", layout="w
 VIEWS = ["Pass networks (O1)", "Role map (O2)", "Similar players (O3)", "About"]
 
 with st.sidebar:
-    st.title("Barça Pass Networks: Guardiola vs Luis Enrique")
-    view = st.radio("View", VIEWS, key="view")
-    st.caption("La Liga, 2008/09–2011/12 (Guardiola, 136 matches) vs 2014/15–2016/17 (Luis Enrique, 110 matches).")
+    st.title("Barça pass networks")
+    st.caption("Guardiola vs Luis Enrique, La Liga")
+    _qp = {"networks": 0, "roles": 1, "similar": 2, "about": 3}.get(st.query_params.get("view", ""), 0)
+    view = st.radio("View", VIEWS, index=_qp, key="view")
+    st.caption("2008/09–2011/12 (Guardiola, 136 matches) vs 2014/15–2016/17 (Luis Enrique, 110 matches).")
 
 
 # =================================================================== O1
@@ -33,6 +35,9 @@ def view_networks():
             "to end up with him (a hub).\n"
             "- **Line** = at least 3 passes between two players; thicker = more. Hover for the count each way.\n"
             "- The network covers only the time before the team's first substitution (shown below the pitches).\n"
+            "- **Coordinates:** pitches are drawn vertically, attacking upwards, so the left back appears on the "
+            "left and the right back on the right (StatsBomb coordinates: low y = left touchline when attacking; "
+            "checked with Alba/Abidal at low y and Alves at high y).\n"
             "- **Look for:** one dominant dot or several equal ones? A dense midfield web, or play funnelled to the "
             "forwards? Compare the 2010 Clásico (Xavi as hub) with the March 2015 Clásico.\n"
             "- **Metrics table:** M1–M5 for both teams and *Barça minus opponent*, which cancels whatever both "
@@ -61,12 +66,10 @@ def view_networks():
     left, right = st.columns(2)
     left.plotly_chart(C.network_figure(bn, be, C.BARCA_COL, wmax, prmax, "Barcelona"), width="stretch")
     right.plotly_chart(C.network_figure(on, oe, C.OPP_COL, wmax, prmax, m.opponent), width="stretch")
-    st.caption(f"Window: Barça's first {wm.loc[True, 'window_minutes']:.0f} minutes (until its first substitution "
-               f"or red card), {m.opponent}'s first {wm.loc[False, 'window_minutes']:.0f} minutes; only completed "
-               "passes between starters count. Pitches are drawn vertically, attacking upwards: the left back "
-               "appears on the left, the right back on the right (StatsBomb coordinates: low y = left touchline "
-               "when attacking; checked with Alba/Abidal at low y and Alves at high y). Hover for pass counts.")
+    st.caption(f"Window: Barça's first {wm.loc[True, 'window_minutes']:.0f} min and {m.opponent}'s first "
+               f"{wm.loc[False, 'window_minutes']:.0f} min, up to each team's first substitution or red card.")
 
+    st.divider()
     st.subheader("The five style metrics for this match")
     rows = []
     for i in range(1, 6):
@@ -75,14 +78,17 @@ def view_networks():
         b, o = wm.loc[True, k], wm.loc[False, k]
         rows.append({"Metric": f"{k} {name}", "Barça": b, "Opponent": o, "Barça − opponent": b - o, "Meaning": plain})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
-                 column_config={c: st.column_config.NumberColumn(format="%.3f") for c in ("Barça", "Opponent")}
-                 | {"Barça − opponent": st.column_config.NumberColumn(format="%+.3f")})
+                 column_config={"Metric": st.column_config.TextColumn(width="medium"),
+                                "Meaning": st.column_config.TextColumn(width="large")}
+                 | {c: st.column_config.NumberColumn(format="%.3f", width="small") for c in ("Barça", "Opponent")}
+                 | {"Barça − opponent": st.column_config.NumberColumn(format="%+.3f", width="medium")})
     st.caption("Where does this match sit among all matches of each era? Boxes show the era distribution of "
                "Barça − opponent; the star is this match.")
     st.plotly_chart(C.distribution_figure(C.load_diffs(), mid), width="stretch")
     if len(be) and wm.loc[False, "n_triangles"] < 3:
         st.caption("Note: the opponent window was short, so some opponent metrics (e.g. M3) rest on few passes.")
 
+    st.divider()
     with st.expander("Era-level result: did the two styles really differ?"):
         res = C.load_o1_results()
         plain = {"M1": "Reversed: Guardiola's side was more unequal, not less",
@@ -113,7 +119,7 @@ def view_roles():
     with st.expander("How to read this view", expanded=False):
         st.markdown(
             "- **Dot** = one player-season (e.g. Xavi 2010/11). **Colour** = role found by clustering; "
-            "**shape** = era (circle Guardiola, triangle Luis Enrique).\n"
+            "**shape** = era (circle Guardiola, diamond Luis Enrique).\n"
             "- **The axes read like a pitch:** left↔right runs from final-third play to deep build-up; "
             "the vertical axis runs from the right lane to the left lane.\n"
             "- **Close dots pass alike,** whatever their listed position: Messi sits with Rakitić, "
@@ -123,7 +129,7 @@ def view_roles():
             "- **Role mix by era** (bottom) is the tested comparison: p = 1/35 means the real split of seasons "
             "into eras is the most extreme of all 35 possible splits.")
     R = C.load_roles()
-    f1, f2, f3 = st.columns([1, 2, 2])
+    f1, f2, f3 = st.columns([2, 4, 2])
     eras = f1.multiselect("Era", ["Guardiola", "Luis Enrique"], default=["Guardiola", "Luis Enrique"], key="o2_era")
     roles_sel = f2.multiselect("Role", C.ROLE_ORDER, default=C.ROLE_ORDER, key="o2_role")
     q = f3.text_input("Find a player", "", key="o2_q", placeholder="e.g. Xavi")
@@ -142,6 +148,7 @@ def view_roles():
                "Luis Enrique era; the black ring marks the selected player-season.")
 
     row = R[R.label == sel].iloc[0]
+    st.divider()
     st.subheader(f"{row.short}, {row.season}: {row.role_name}")
     st.caption(f"{row.era} era · position group {row.position_group} · {row.minutes:,.0f} minutes.")
     a, b = st.columns([3, 2])
@@ -152,6 +159,7 @@ def view_roles():
     b.caption("Share of this player's passes made from / received in each zone. Pitch drawn attacking upwards, "
               "left lane on the left (own third at the bottom).")
 
+    st.divider()
     st.subheader("Do the eras use different roles?")
     st.markdown("**Deep-lying playmaker minutes halved; advanced playmaker more than doubled (exact p = 1/35).**")
     st.plotly_chart(C.role_mix_figure(C.load_role_mix()), width="stretch")
@@ -189,6 +197,7 @@ def view_similar():
     sim, other = C.similar_profiles(P, pid, era, k)
     name = pid_name[pid]
     ref_role = C.succession.modal_role(C.load_roles(), pid, era)
+    st.divider()
     st.markdown(f"**{name}, {era} era ({ref_role})** is most similar to these {other} players:")
     a, b = st.columns([3, 2])
     a.plotly_chart(C.similar_bar_figure(sim, name, era, other), width="stretch")
@@ -202,8 +211,9 @@ def view_similar():
     d = C.load_drift()
     st.plotly_chart(C.drift_figure(d), width="stretch")
     st.caption("Drift = cosine distance between a player's Guardiola and Luis Enrique profiles. Players with only "
-               "one or two seasons in an era (Xavi, Adriano) have wide intervals. Red = the five pre-chosen core players.")
+               "one or two seasons in an era (Xavi, Adriano) have wide intervals. Garnet = the five pre-chosen core players, grey = the others.")
 
+    st.divider()
     st.subheader("Who took over from the departed? Pre-computed successor results")
     S = C.load_successors()
     tabs = st.tabs(list(S.reference.unique()))
@@ -213,9 +223,13 @@ def view_similar():
             st.dataframe(pd.DataFrame({
                 "Rank": s["rank"], "Luis Enrique-era player": s.candidate, "Role there": s.candidate_LE_role,
                 "Similarity": s.similarity, "Stays in top 3 (of 200 resamples)": s.boot_top3_freq,
-                "Top shared features": [", ".join(C.feature_label(x.split(" (")[0]) for x in t.split("; ")) for t in s.top_features]}),
+                "Top shared features": [", ".join(C.short_feature_label(x.split(" (")[0]) for x in t.split("; ")[:2])
+                                        for t in s.top_features]}),
                 hide_index=True, width="stretch",
-                column_config={"Similarity": st.column_config.NumberColumn(format="%.2f"),
+                column_config={"Top shared features": st.column_config.TextColumn(width="large"),
+                               "Luis Enrique-era player": st.column_config.TextColumn(width="medium"),
+                               "Role there": st.column_config.TextColumn(width="medium"),
+                               "Rank": st.column_config.NumberColumn(width="small"),"Similarity": st.column_config.NumberColumn(format="%.2f"),
                                "Stays in top 3 (of 200 resamples)": st.column_config.NumberColumn(format="percent")})
     st.warning("Similarity is not tactical replacement. A high score means two players passed in a similar "
                "pattern, not that one was bought or used to replace the other.")
