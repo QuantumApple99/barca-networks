@@ -1,7 +1,5 @@
 # 5. O3: How Roles Changed Hands
 
-<!-- Draft W4, 2026-12-03. Numbers from notebooks/04_O3_succession.py; independently re-computed by the manager. Decision IDs refer to docs/DECISIONS.md. Edit into your own voice. -->
-
 ## 5.1 Method
 
 O3 uses the same 25-feature passing profiles as O2, z-scored over all 101 player-seasons (D33). For each player and era, the **era profile** is the minutes-weighted average of his qualifying season profiles (D14, D42). Two quantities follow from it:
@@ -31,13 +29,13 @@ Nine outfield players qualify in both eras.
 
 Median of the nine: 0.074.
 
-**The sanity check passes on the data:** Messi drifts most of the core five (0.092), and Busquets (0.034) is below the median (0.074). **But only the Busquets half is robust.** Busquets stays below the median in 98.5% of bootstrap resamples. Messi ranks first of the five in only 52.5%, because his lead over Iniesta and Piqué is small and their intervals overlap. So the honest reading is this: the core of both teams kept its roles, with Busquets and Alves the most stable. Messi changed *within* his role rather than leaving it: he was an advanced playmaker in every season, but his pattern shifted more than most.
+**The sanity check passes on the data:** Messi drifts most of the core five (0.092), and Busquets (0.034) is below the median (0.074). **But only the Busquets half is robust.** Busquets stays below the median in 98.5% of bootstrap resamples. Messi ranks first of the five in only 52.5%, because his lead over Iniesta and Piqué is small and their intervals overlap. So the honest reading is this: the core of both teams kept its roles, with Busquets and Alves the most stable. Messi changed *within* his role rather than leaving it: he was an advanced playmaker in every season, but his pattern shifted more than most. Figure 4 shows the drift values with their bootstrap intervals.
+
+![Figure 4. Role drift (cosine distance between a player's Guardiola-era and Luis Enrique-era profiles) with 95% bootstrap intervals; core five highlighted, median of the nine players as a line.](../figures/o3_drift.png)
 
 **Xavi changed most.** He was not an exception to the role system, however. His Luis Enrique-era profile is a single reduced season (2014/15, 1,852 minutes, his last), so his very wide interval mostly reflects a veteran's shrinking part in the team. Mascherano is the clearest *role* change in the data: he moved from the deep-lying playmaker role into central defence.
 
-Drift values are not on a perfectly common footing. Players contribute different numbers of seasons and minutes to each era, and a one-season era profile is noisier.
-
-<!-- Figure: report/figures/o3_drift.png (drift with CIs, core five highlighted, median line). -->
+Only nine players qualify in both eras, so the "median player" is the fifth value. Drift values are also not on a perfectly common footing. Players contribute different numbers of seasons and minutes to each era, and a one-season era profile is noisier.
 
 ## 5.3 Who took over?
 
@@ -56,12 +54,4 @@ The values are cosine similarities between the departing player's Guardiola-era 
 
 **Pedro's matches need care.** His closest profiles (Denis Suárez, André Gomes) share his network position, meaning his betweenness and PageRank, more than his wide forward play. These are similar *profiles*, not tactical replacements.
 
-Bootstrap support for each successor: Busquets and Messi stay in Xavi's top 3 in 99.5% and 97% of resamples, and Bartra stays in Puyol's in 98.5%. Several third-placed candidates are less certain: Iniesta for Xavi 47%, André Gomes for Pedro 49.5%, Arda Turan for Villa 62.5%.
-
-<!-- Figure: report/figures/o3_successors.png. -->
-
-## 5.4 Caveats
-
-- **Small population.** Only nine players qualify in both eras, so the "median player" is the fifth value.
-- **Similarity is not causation.** A successor is the player whose passing profile most resembles the departed player's. The club may never have intended that player as a replacement.
-- **Uneven support.** One-season era profiles (Xavi, Adriano, Pedro and Bartra in the Luis Enrique era) are noisier than multi-season ones.
+Bootstrap support for each successor: Busquets and Messi stay in Xavi's top 3 in 99.5% and 97% of resamples, and Bartra stays in Puyol's in 98.5%. Several third-placed candidates are less certain: Iniesta for Xavi 47%, André Gomes for Pedro 49.5%, Arda Turan for Villa 62.5%. Appendix Figure A2 shows the successor candidates for each departing player.

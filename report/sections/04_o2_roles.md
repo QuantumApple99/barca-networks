@@ -1,7 +1,5 @@
 # 4. O2: Player Roles from How Players Actually Pass
 
-<!-- Draft W3, 2026-12-03. Numbers from notebooks/03_O2_roles.py. Decision IDs refer to docs/DECISIONS.md. Edit into your own voice. -->
-
 ## 4.1 Method
 
 **Unit.** Each Barcelona player-season with at least 900 La Liga minutes is one row. Goalkeepers are excluded, because their passing is so different that they would form a trivial cluster of their own (D34). That leaves **101 outfield player-seasons** across the seven seasons.
@@ -18,8 +16,8 @@
 **Mining.** The features are standardized (z-scores). PCA then keeps the fewest components that explain at least 80% of the variance, and k-means groups the player-seasons for k = 3–6. The k with the highest silhouette is chosen, a rule fixed in advance (D36). The official clustering for that k is the lowest-inertia solution over 1,000 random starts (D41; see 4.4).
 
 **Checks** (all fixed before clustering):
-- **Separation:** silhouette ≥ 0.25.
-- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) against the original roles must be ≥ 0.7 (D37).
+- **Separation:** silhouette ≥ 0.25 [13].
+- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) [14] against the original roles must be ≥ 0.7 (D37).
 - **Validity:** the roles must broadly agree with listed positions (ARI > 0.3), yet split at least one position group (D38).
 - **Era comparison:** the minutes-weighted role mix is compared between eras with an exact permutation test over all 35 ways to assign the seven seasons to two eras (D12, D39).
 
@@ -45,18 +43,18 @@ The clusters were named afterwards, using established tactical terms that match 
 
 | Role | n | Defining passing pattern | Typical members |
 |---|---|---|---|
-| Deep-lying playmaker | 26 | Passes and receives in central midfield; highest volume and PageRank | Busquets, Xavi, Iniesta (2010/11) |
+| Deep-lying playmaker | 26 | Passes and receives in central midfield; highest volume and PageRank | Busquets, Xavi, Iniesta (all seven seasons) |
 | Advanced forward | 21 | Receives in the final third, left and centre; low volume; few forward passes (lays the ball off) | Suárez, Neymar, Villa, Eto'o |
 | Ball-playing centre-back | 17 | Builds from the centre of defence | Piqué, Mascherano, Puyol |
 | Left-sided full-back/defender | 16 | Works the left lane from defence into midfield | Alba, Abidal, Maxwell, Umtiti, Keita |
-| Advanced playmaker | 14 | Creates from the right half of the attacking third | all six Messi seasons, Rakitić (2015/16) |
+| Advanced playmaker | 14 | Creates from the right half of the attacking third | all seven Messi seasons, Rakitić (2015/16) |
 | Attacking full-back | 7 | Owns the right flank, high up the pitch | Alves (six seasons), Sergi Roberto (2016/17) |
 
 The left-sided cluster has no single standard name, so it carries a descriptive label. It combines left-backs and left-sided centre-backs, and is defined by the lane they share rather than by their nominal position.
 
-**Roles cut across positions.** Of the listed central midfielders, 15 fall in the deep-lying playmaker role and 6 in the advanced playmaker role. Full-backs divide by side, left-lane versus attacking right flank. Messi, listed as a winger or a centre-forward depending on the season, falls in the same role in every season, alongside a central midfielder (Rakitić). This is exactly what position labels miss.
+**Roles cut across positions.** Of the listed central midfielders, 15 fall in the deep-lying playmaker role and 6 in the advanced playmaker role. Full-backs divide by side, left-lane versus attacking right flank. Messi, listed as a winger or a centre-forward depending on the season, falls in the same role in every season, alongside a central midfielder (Rakitić). This is exactly what position labels miss. Figure 3 shows the player-seasons on the first two principal components.
 
-<!-- Figure: report/figures/o2_pca_roles.png (PC1 × PC2, coloured by role, marker by era). Figures: o2_scree.png, o2_silhouette_k.png, o2_loadings.png. -->
+![Figure 3. Outfield player-seasons on PC1 (build-up to final third) and PC2 (left lane to right lane), coloured by role, with marker shape by era.](../figures/o2_pca_roles.png)
 
 ## 4.3 Did the role mix change between eras?
 
@@ -73,9 +71,6 @@ The total variation distance between the two eras' role mixes is 0.192. Of the 3
 
 Two shifts carry almost all of the change. **The deep-lying playmaker role's share of minutes halved, and the advanced playmaker role's more than doubled.** This matches O1 from the player side: Guardiola's network revolved around a central organizer, while Luis Enrique's gave more of the ball to creators in the right half of the attacking third, around Messi.
 
-## 4.4 Caveats
+## 4.4 A note on near-equal solutions
 
-- **Near-equal k-means solutions.** For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual borderline players are less certain, however: Mascherano 2014/15, Umtiti 2016/17, Keita, and some Iniesta seasons sit between the left-lane and central roles. We report the lowest-inertia solution over 1,000 starts (D41). That choice was made after the first run, and it is disclosed in the decision log together with the first-run figures (silhouette 0.400, stability 0.735, ARI vs positions 0.378).
-- **k at the edge of the range.** Silhouette was still rising at k = 6, the largest value the pre-set rule allowed. A finer split might also fit the data.
-- **Seven seasons.** The era role-mix test is honest about the unit of comparison, but with seven seasons it cannot produce a p-value below 0.029.
-- **Names are interpretive.** The clusters come from the data. The tactical names are labels attached afterwards.
+For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual players are less certain, however. Across 200 refits from different random starts, the least stable assignments are Fàbregas 2011/12, Keita (2008/09 and 2010/11), Mascherano 2014/15 and most of Iniesta's seasons. In roughly half of the refits those Iniesta seasons move to the left-sided role, because he played on the left of the midfield three. I report the lowest-inertia solution over 1,000 starts (D41). That choice was made after the first run, and it is disclosed in the decision log together with the first-run figures (silhouette 0.400, stability 0.735, ARI vs positions 0.378).

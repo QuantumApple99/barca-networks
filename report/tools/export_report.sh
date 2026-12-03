@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Assemble report.md, build the .docx and export a FRESH PDF through Microsoft Word.
+# Usage: report/tools/export_report.sh
+set -e
+cd "$(dirname "$0")/.."          # report/
+PY=${PY:-python3}                # needs python-docx and pypdf (the 3.11 framework python has both)
+$PY build_report.py
+$PY tools/build_docx.py report.md SI671_Report_apanthri.docx 11
+TMP="${TMPDIR:-/tmp}/export_report_$(date +%s).docx"   # unique name: Word can't reuse a stale in-memory copy
+cp SI671_Report_apanthri.docx "$TMP"
+rm -f SI671_Report_apanthri.pdf
+osascript -e "tell application \"Microsoft Word\"
+  close every document saving no
+  open POSIX file \"$TMP\"
+  delay 3
+  save as active document file name \"$PWD/SI671_Report_apanthri.pdf\" file format format PDF
+  close every document saving no
+end tell"
+$PY -c "import pypdf; print('pages:', len(pypdf.PdfReader('SI671_Report_apanthri.pdf').pages))"
