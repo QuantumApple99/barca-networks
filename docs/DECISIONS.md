@@ -83,6 +83,12 @@ Status values:
 | D44 | 2026-12-03 | **O3 references:** Xavi, Puyol, Villa and Pedro, each searched separately (Villa and Pedro no longer share one slot) | Villa left in 2011; Pedro stayed into 2014/15 | one combined Villa/Pedro slot | locked (approved by Aniket 2026-12-03) |
 | D46 | 2026-12-03 | **Robustness set (descriptive; can't change the frozen verdicts):** O1 re-run under (a) the either-team window, (b) dropping matches with any own window < 30 min (D25), (c) excluding set-piece passes, (d) 2015/16 restricted to matches Messi started or played in, (e) M3 edge threshold 2 and 5, (f) opponent tiers 1–6 / 7–14 / 15–20. O2 re-run with minutes thresholds 600 and 1200, forced k = 5 and k = 7, and the spatial-only feature set. The PLAN's "full match" O1 variant is dropped: full-match networks have a varying number of nodes, which changes Gini and centralization by construction. | Pre-listed checks; results reported whatever they show | full-match O1 networks | locked (approved by Aniket 2026-12-03) |
 
+## Week 5 (deliverables)
+
+| ID | Date | Decision | Rationale | Alternatives considered | Status |
+|---|---|---|---|---|---|
+| D47 | 2026-12-03 | **Report format (none given by the instructor):** ~8–10 pages excluding references, US Letter, 11-pt Calibri, 1-inch margins, figures inline; PDF exported via Word (same pipeline as the proposal). Video ~5 min. The dashboard gets a "How to read this view" box on each page. | Matches the proposal's "~8–10 pp" | — | locked (Aniket: "lets freestyle it", 2026-12-03) |
+
 ### Data notes (facts, not decisions)
 - 2008/09 (season 41) has only 31 of 38 Barcelona matches; **both Mallorca matches are absent** from StatsBomb's file. Coverage limitation, to be reported.
 - No completed pass lacks a recipient: every pass without a recipient is incomplete, so D20's recipient clause is redundant in practice. Excluded (incomplete) passes: Barça 13.7%, opponents 28.5%. Opponent networks are therefore sparser.
