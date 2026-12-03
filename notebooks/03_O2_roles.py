@@ -45,7 +45,7 @@ def season_short(s):
     return f"{s[2:4]}/{s[7:9]}"
 
 
-def cluster_profiles(U, cols, labels, k):
+def cluster_profiles(U, cols, labels, k, suffix=""):
     Z = pd.DataFrame((U[cols] - U[cols].mean()) / U[cols].std(ddof=0), index=U.index)
     rows = []
     for c in range(1, k + 1):
@@ -55,7 +55,7 @@ def cluster_profiles(U, cols, labels, k):
         em = sub.groupby("era").minutes.sum()
         pc = sub.position_group.value_counts()
         top = sub.sort_values("minutes", ascending=False).head(8)
-        r = dict(cluster=f"Role {c}", size=int(m.sum()), total_minutes=float(sub.minutes.sum()))
+        r = dict(cluster=f"Role {c}", role_name=roles.ROLE_NAMES.get(c, "") if not suffix else "", size=int(m.sum()), total_minutes=float(sub.minutes.sum()))
         r.update({f"z_{f}": z[f] for f in cols})
         r["position_counts"] = "; ".join(f"{g} {n}" for g, n in pc.items())
         r["minutes_share_Guardiola_within_cluster"] = em.get("Guardiola", 0) / em.sum()
@@ -73,11 +73,11 @@ def write_run(tag, cols, res, U, suffix):
     fit, labels, k = res["fit"], res["labels"], res["fit"]["k"]
     kt = fit["table"].copy(); kt["chosen"] = kt.k == k
     kt.to_csv(TAB / f"o2_k_selection{suffix}.csv", index=False)
-    cluster_profiles(U, cols, labels, k).to_csv(TAB / f"o2_cluster_profiles{suffix}.csv", index=False)
-    res["validity"]["crosstab"].rename(index=lambda c: f"Role {c}").to_csv(TAB / f"o2_crosstab_positions{suffix}.csv")
+    cluster_profiles(U, cols, labels, k, suffix).to_csv(TAB / f"o2_cluster_profiles{suffix}.csv", index=False)
+    res["validity"]["crosstab"].rename(index=lambda c: f"Role {c}" + ("" if suffix else f": {roles.ROLE_NAMES[c]}")).to_csv(TAB / f"o2_crosstab_positions{suffix}.csv")
     mix, rows = res["mix"], []
     for c, a, b in zip(mix["clusters"], mix["shares_pep"], mix["shares_le"]):
-        rows.append(dict(cluster=f"Role {c}", share_Guardiola=a, share_Luis_Enrique=b, diff_LE_minus_Pep=b - a))
+        rows.append(dict(cluster=f"Role {c}", role_name=roles.ROLE_NAMES.get(c, "") if not suffix else "", share_Guardiola=a, share_Luis_Enrique=b, diff_LE_minus_Pep=b - a))
     rows.append(dict(cluster="TV distance", share_Guardiola=mix["observed_tv"], share_Luis_Enrique=np.nan,
                      diff_LE_minus_Pep=np.nan))
     rows.append(dict(cluster="permutation p (35 labelings)", share_Guardiola=mix["p"], share_Luis_Enrique=np.nan,
@@ -109,6 +109,7 @@ def summary(tag, res):
 
 def plots(U, res, cols, suffix=""):
     fit, labels, k = res["fit"], res["labels"], res["fit"]["k"]
+    names = suffix == ""
     cmap = plt.get_cmap("tab10")
     ev = fit["evr"]
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -133,7 +134,7 @@ def plots(U, res, cols, suffix=""):
         for c in range(1, k + 1):
             s = (U.era.to_numpy() == era) & (labels == c)
             ax.scatter(T[s, 0], T[s, 1], marker=m, color=cmap(c - 1), s=45, alpha=0.85, edgecolor="k", lw=0.4)
-    handles = [plt.Line2D([], [], marker="s", ls="", color=cmap(c - 1), label=f"Role {c} (n={int((labels == c).sum())})") for c in range(1, k + 1)]
+    handles = [plt.Line2D([], [], marker="s", ls="", color=cmap(c - 1), label=(f"{roles.ROLE_NAMES[c]}" if names else f"Role {c}") + f" (n={int((labels == c).sum())})") for c in range(1, k + 1)]
     handles += [plt.Line2D([], [], marker=m, ls="", color="gray", label=e) for e, m in mk.items()]
     ax.legend(handles=handles, fontsize=8)
     pick = []
@@ -172,7 +173,9 @@ def main():
     res = roles.run_analysis(ms, units, U, roles.FEATURES, n_boot=N_BOOT, n_init_boot=N_INIT_BOOT)
     t2 = time.time(); print(f"main run (k-select + {N_BOOT} bootstrap reps, n_init={N_INIT_BOOT}): {t2 - t1:.1f}s")
     O = U[["season", "era", "player_id", "player", "minutes", "position_group"] + roles.FEATURES].copy()
+    roles.check_role_names(U, res["labels"])
     O["cluster"] = [f"Role {c}" for c in res["labels"]]
+    O["role_name"] = [roles.ROLE_NAMES[c] for c in res["labels"]]
     O["PC1"], O["PC2"] = res["fit"]["scores"][:, 0], res["fit"]["scores"][:, 1]
     O.to_parquet(io.PROCESSED / "o2_roles.parquet", index=False)
     write_run("main (25 features)", roles.FEATURES, res, U, "")
