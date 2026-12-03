@@ -18,6 +18,7 @@ pip install -r requirements.txt    # Python ≥ 3.12 (author: /opt/anaconda3/bin
 ./scripts/download.sh          # ~800 MB of StatsBomb JSON into data/raw/ (not committed)
 python run_all.py              # raw → processed parquet → results and figures
 pytest                         # tests
+streamlit run app/streamlit_app.py   # interactive dashboard (runs from the committed data/processed; no raw data needed)
 ```
 
 ## Layout
