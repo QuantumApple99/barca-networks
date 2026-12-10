@@ -1,4 +1,4 @@
-"""Match context: opponent final league position, tier and O1 stratum (D10, D22)."""
+"""Match context: opponent final league position, tier and O1 stratum."""
 import pandas as pd
 
 from . import io
@@ -7,7 +7,7 @@ TIER_LABELS = {1: "top4", 2: "5-10", 3: "11-20"}
 
 
 def tier_of(position: int) -> int:
-    """D10 tiers: 1 = positions 1-4, 2 = 5-10, 3 = 11-20."""
+    """Tiers: 1 = positions 1-4, 2 = 5-10, 3 = 11-20."""
     return 1 if position <= 4 else (2 if position <= 10 else 3)
 
 

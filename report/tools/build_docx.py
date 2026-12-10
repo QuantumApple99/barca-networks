@@ -179,5 +179,13 @@ while i < len(lines):
     i += 1
 
 add_page_number_footer()
+cp = doc.core_properties                      # document properties shown in Word's File > Properties
+cp.title = "Mining Barcelona's Passing Networks and Player Roles: Guardiola vs. Luis Enrique"
+cp.author = cp.last_modified_by = "Aniket Panthri"
+cp.subject = "SI 671 Data Mining, University of Michigan"
+cp.comments = cp.keywords = cp.category = ""
+import datetime as _dt
+cp.created = cp.modified = _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+cp.revision = 1
 doc.save(out)
 print("saved", out)

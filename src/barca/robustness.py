@@ -1,4 +1,4 @@
-"""Robustness checks (D46): O1 variants (a)-(f) and O2 variants. Descriptive only; the frozen verdicts stay.
+"""Robustness checks: O1 variants (a)-(f) and O2 variants. Descriptive only; the frozen verdicts stay.
 
 Nothing here changes an existing function: O1 variants recompute metrics with the same m1..m5 /
 networks helpers on filtered inputs, then call the same stats machinery as notebooks/02_O1_style.py.
@@ -56,7 +56,7 @@ def diffs_from_tm(tm):
 
 # ------------------------------------------------------------------ variant definitions on the diff table
 def short_window_matches(windows, minutes=MIN_WINDOW):
-    """match_ids where either team's OWN window is < `minutes` (D25)."""
+    """match_ids where either team's OWN window is < `minutes`."""
     w = windows[windows.window_minutes_own < minutes]
     return sorted(w.match_id.unique())
 
@@ -132,7 +132,7 @@ def summarize(R):
 
 
 # ------------------------------------------------------------------ O2
-O2_ANCHORS = dict(roles.ROLE_ANCHORS)               # D45 anchors (main role number -> (player, season))
+O2_ANCHORS = dict(roles.ROLE_ANCHORS)               # anchors (main role number -> (player, season))
 XAVI_ANCHOR = ("Xavier", "2010/2011")
 
 
@@ -149,7 +149,7 @@ def unit_table_at(ms, min_minutes):
 
 def run_o2_variant(ms, tag, min_minutes=roles.MIN_MINUTES, cols=None, k=None, n_boot=200, n_init_boot=50,
                    seed=671, processes=1):
-    """Frozen O2 pipeline (D36-D39, D41) at a different threshold / forced k / feature set.
+    """Frozen O2 pipeline at a different threshold / forced k / feature set.
     k=None: silhouette selection over 3-6 as in roles.run_analysis. Returns (summary row dict, U, labels)."""
     cols = cols or roles.FEATURES
     units = unit_table_at(ms, min_minutes)
@@ -186,8 +186,8 @@ def compare_to_main(U, main_roles):
 
 
 def anchor_columns(U):
-    """Variant cluster of each D45 anchor (+ Xavi 2010/11) and whether Busquets, Messi, Alves, Xavi-vs-Messi-vs-Alves
-    anchors sit in three distinct clusters, and all six D45 anchors in six distinct clusters."""
+    """Variant cluster of each anchor (+ Xavi 2010/11) and whether Busquets, Messi, Alves, Xavi-vs-Messi-vs-Alves
+    anchors sit in three distinct clusters, and all six anchors in six distinct clusters."""
     a = {f"anchor_{who.split()[0]}_{s[2:4]}{s[7:9]}": _find(U, who, s) for who, s in O2_ANCHORS.values()}
     a["anchor_Xavi_1011"] = _find(U, *XAVI_ANCHOR)
     b, m, al, x = (a["anchor_Busquets_1516"], a["anchor_Messi_1415"], a["anchor_Alves_1112"], a["anchor_Xavi_1011"])

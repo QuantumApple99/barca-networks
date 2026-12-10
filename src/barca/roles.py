@@ -1,4 +1,4 @@
-"""Week 3 / O2: player-season features, role clustering, stability, validity, era role mix (D33-D40).
+"""Week 3 / O2: player-season features, role clustering, stability, validity, era role mix.
 
 Design: per (player, match) sufficient statistics are computed once (`match_stats`). A player-season's
 features are a function of a multiset of its matches, so a bootstrap replicate only re-aggregates rows
@@ -52,7 +52,7 @@ def pass_features(p):
 
 
 def centrality_by_match(passes, appearances, match_id, team_id=io.BARCA_ID):
-    """(PageRank x n_nodes, normalized directed betweenness with distance 1/passes) per node (D33)."""
+    """(PageRank x n_nodes, normalized directed betweenness with distance 1/passes) per node."""
     G = networks.build_full_network(passes, appearances, match_id, team_id)
     n = G.number_of_nodes()
     pr = nx.pagerank(G, alpha=0.85, weight="weight")
@@ -267,7 +267,7 @@ def tv_distance(p, q):
 
 
 def era_role_mix_test(labels, minutes, seasons, eras, k=None):
-    """Exact permutation over all C(7,4)=35 assignments of seasons to a 4-season 'Pep' group (D39).
+    """Exact permutation over all C(7,4)=35 assignments of seasons to a 4-season 'Pep' group.
 
     Returns dict(observed_tv, p, tvs (35 values, one per labeling), observed shares per era, labelings)."""
     labels, minutes = np.asarray(labels), np.asarray(minutes, float)
@@ -295,7 +295,7 @@ def era_role_mix_test(labels, minutes, seasons, eras, k=None):
 
 
 # ------------------------------------------------------------------ whole analysis for a feature set
-# D45: established tactical names for the D41 clusters (numbered by size). check_role_names()
+# established tactical names for the clusters (numbered by size). check_role_names()
 # guards the mapping: each name's anchor player-season must sit in that cluster.
 ROLE_NAMES = {1: "Deep-lying playmaker", 2: "Advanced forward", 3: "Ball-playing centre-back",
               4: "Left-sided full-back/defender", 5: "Advanced playmaker", 6: "Attacking full-back"}
@@ -312,7 +312,7 @@ def check_role_names(units, labels):
         assert labels[m][0] == c, f"{who} {season} is in Role {labels[m][0]}, expected Role {c} ({ROLE_NAMES[c]})"
 
 
-BASE_N_INIT = 1000  # D41: the official fit is the lowest-inertia solution over 1,000 starts
+BASE_N_INIT = 1000  # the official fit is the lowest-inertia solution over 1,000 starts
 
 
 def run_analysis(ms, units, U, cols, n_boot=200, n_init_boot=50, seed=671, processes=1):

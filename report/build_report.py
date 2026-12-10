@@ -19,7 +19,7 @@ TITLE = """# Mining Barcelona's Passing Networks and Player Roles: Guardiola vs.
 
 ::center Aniket Panthri (apanthri) · SI 671 Data Mining · University of Michigan · December 2026
 
-::center Code and decision log: https://github.com/QuantumApple99/barca-networks
+::center Code: https://github.com/QuantumApple99/barca-networks
 """
 
 def fix_images(text):

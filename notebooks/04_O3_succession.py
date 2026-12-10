@@ -1,4 +1,4 @@
-"""Stage 5: O3 role succession (D42-D44). Run: python notebooks/04_O3_succession.py (needs stages 1 and 4)."""
+"""Stage 5: O3 role succession. Run: python notebooks/04_O3_succession.py (needs stages 1 and 4)."""
 import sys
 import time
 from pathlib import Path

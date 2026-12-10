@@ -16,4 +16,12 @@ osascript -e "tell application \"Microsoft Word\"
   save as active document file name \"$PWD/SI671_Report_apanthri.pdf\" file format format PDF
   close every document saving no
 end tell"
-$PY -c "import pypdf; print('pages:', len(pypdf.PdfReader('SI671_Report_apanthri.pdf').pages))"
+$PY - <<'PYEOF' 2>/dev/null       # set the PDF's title/author and report the page count
+import pypdf
+f = "SI671_Report_apanthri.pdf"
+r = pypdf.PdfReader(f); w = pypdf.PdfWriter(clone_from=r)
+w.add_metadata({"/Title": "Mining Barcelona's Passing Networks and Player Roles: Guardiola vs. Luis Enrique",
+                "/Author": "Aniket Panthri", "/Subject": "SI 671 Data Mining, University of Michigan"})
+w.write(f)
+print("pages:", len(pypdf.PdfReader(f).pages))
+PYEOF

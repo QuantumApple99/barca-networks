@@ -1,4 +1,4 @@
-"""Stage 5: robustness checks (D46), descriptive. Run: python notebooks/05_robustness.py
+"""Stage 5: robustness checks, descriptive. Run: python notebooks/05_robustness.py
 Needs stages 1-4 (processed data, o2_roles.parquet). Writes report/tables/robust_*.csv and report/figures/robust_o1.png."""
 import sys
 import time

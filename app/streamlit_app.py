@@ -249,7 +249,7 @@ def view_about():
         "this dashboard, using Claude's skeletons. Anthropic Claude (through Claude Code) designed the repository architecture and "
         "the code skeletons, helped edit the report and re-verified the results; see "
         "Section 9 of the report. "
-        f"Code and decision log: [{C.REPO_URL}]({C.REPO_URL}).")
+        f"Code: [{C.REPO_URL}]({C.REPO_URL}).")
 
 
 {VIEWS[0]: view_networks, VIEWS[1]: view_roles, VIEWS[2]: view_similar, VIEWS[3]: view_about}[view]()

@@ -15,8 +15,8 @@ The project has three objectives:
 
 Section 6 checks how far the results depend on my analysis choices.
 
-**Contributions.** (1) A between-era comparison with a pre-registered test: every metric, decision rule and statistic was frozen and committed to a public repository before any comparison between eras was run. (2) Player roles discovered from passing profiles, checked for separation, stability and agreement with listed positions, and given established tactical names only after clustering. (3) A role-succession analysis that asks who changed and who took over.
+**Contributions.** (1) A between-era comparison with a pre-registered test: every metric, decision rule and statistic was fixed in writing before any comparison between eras was run. (2) Player roles discovered from passing profiles, checked for separation, stability and agreement with listed positions, and given established tactical names only after clustering. (3) A role-succession analysis that asks who changed and who took over.
 
 **Preview of findings.** The main hypothesis was reversed. H1 and H2 are both not supported under the frozen rule. The clearest effects run opposite to H2: Guardiola's Barcelona was the *more* unequal and *more* hub-centred team, relative to its opponents, with Xavi as the hub. Six roles emerge from the passing data. The deep-lying playmaker's share of minutes halved and the advanced playmaker's, around Messi, more than doubled. Nobody took over Xavi's profile as a whole. Read together, the results describe a shift from a hub-and-spoke network to a flatter one.
 
-Throughout the report, decision IDs in parentheses such as (D15) refer to entries in the public decision log, `docs/DECISIONS.md`, which records each design choice with its date and rationale. Numbers in square brackets, such as [1], are literature references.
+Numbers in square brackets, such as [1], are literature references.

@@ -8,19 +8,19 @@ For every match I compute five metrics on each team's starting-XI pass network (
 |---|---|---|---|
 | M1 Gini of PageRank | How unequal the players' importance is in the passing | H2 | higher |
 | M2 Betweenness centralization | How much play has to go through one bridge player | H1, H2 | higher |
-| M3 Central-midfield triangle share | Share of closed passing triangles formed by central players (D09) | H1 | lower |
-| M4 Front-line reception share | Share of passes received by the forward line (D24) | H2 | higher |
-| M5 Progressive pass share | Share of passes, from outside the team's own defensive 40%, that end ≥ 25% closer to goal (D28) | H2 | higher |
+| M3 Central-midfield triangle share | Share of closed passing triangles formed by central players | H1 | lower |
+| M4 Front-line reception share | Share of passes received by the forward line | H2 | higher |
+| M5 Progressive pass share | Share of passes, from outside the team's own defensive 40%, that end ≥ 25% closer to goal | H2 | higher |
 
-**The era effect T** is the Luis Enrique minus Guardiola difference in these per-match values. It is estimated *within* six strata (home/away × opponent's final league position 1–4, 5–10, 11–20) and then averaged, so it compares like with like (D10, D31).
+**The era effect T** is the Luis Enrique minus Guardiola difference in these per-match values. It is estimated *within* six strata (home/away × opponent's final league position 1–4, 5–10, 11–20) and then averaged, so it compares like with like.
 
-- **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided; D27).
+- **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided).
 - **Uncertainty:** a stratified bootstrap 95% confidence interval (10,000 resamples).
 - **Multiple testing:** Benjamini–Hochberg [12] across the five metrics.
 
-All of these rules, and the decision rule below, were fixed and committed to the public repository before any comparison between eras was run (D15, D27–D32).
+All of these rules, and the decision rule below, were fixed in writing before any comparison between eras was run.
 
-**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign, and all seven season averages fall on their era's predicted side of the midpoint between the two era means (D32). H1 needs both of its metrics to support it (M2, M3). H2 needs at least three of its four (M1, M2, M4, M5).
+**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign, and all seven season averages fall on their era's predicted side of the midpoint between the two era means. H1 needs both of its metrics to support it (M2, M3). H2 needs at least three of its four (M1, M2, M4, M5).
 
 ## 3.2 Results
 
@@ -32,7 +32,7 @@ All of these rules, and the decision rule below, were fixed and committed to the
 | M4 Front-line reception share | +0.037 (+0.008, +0.067) | 0.019 | 0.030 | yes | fails |
 | M5 Progressive pass share | +0.009 (−0.006, +0.024) | 0.28 | 0.28 | — | fails |
 
-\* n = 236 matches; 10 team windows with no qualifying triangle, all short, are excluded from M3 only (D29). All other metrics use n = 246.
+\* n = 236 matches; 10 team windows with no qualifying triangle, all short, are excluded from M3 only. All other metrics use n = 246.
 
 The two smallest p-values sit at the permutation floor of 1/10,001: not one of the 10,000 shuffles produced a difference as large. An ordinary regression of each metric on era, home/away and opponent position (HC3 standard errors) gives era coefficients within 0.001 of T for every metric.
 

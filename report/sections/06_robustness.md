@@ -1,6 +1,6 @@
 # 6. Robustness
 
-All checks below were listed before they were run (D46). They are descriptive: they show how much the main results depend on my analysis choices, and they cannot overturn the pre-registered verdicts.
+All checks below were listed before they were run. They are descriptive: they show how much the main results depend on my analysis choices, and they cannot overturn the pre-registered verdicts.
 
 ## 6.1 O1: team style in the main analysis and seven variants
 

@@ -4,7 +4,6 @@
 - **Code repository** (public): https://github.com/QuantumApple99/barca-networks. `python run_all.py` regenerates every report table byte-identically from the raw data in about two minutes, and 56 tests cover the pipeline, metrics, statistics, roles, succession, robustness and the app.
 - **Dashboard** (Streamlit, three views: network viewer for O1, role map on the PCA plane for O2, similar-player search for O3). It reads the committed processed data, so no raw data are needed.
 - **This report**, and a **video** walkthrough (about 5 minutes) submitted with it.
-- **Decision log**, `docs/DECISIONS.md`: every methodological decision with its date, rationale, alternatives and status, which serves as an audit trail from the frozen rules to the reported results.
 
 **How to run.** With Python 3.12 or later:
 

@@ -1,4 +1,4 @@
-"""Week 4 / O3: role succession (D42-D44).
+"""Week 4 / O3: role succession.
 
 Era profile = minute-weighted mean of a player's z-scored season feature vectors over his qualifying
 seasons in that era. Drift = cosine distance between his Guardiola and Luis Enrique profiles.
@@ -85,7 +85,7 @@ def drift_table(profiles, cols=roles.FEATURES):
 
 
 def sanity_check(drift, core, messi, busquets):
-    """D42 sanity check on a Series of drifts indexed by any key (population = whole Series).
+    """Sanity check on a Series of drifts indexed by any key (population = whole Series).
 
     PASS iff `messi` has the largest drift among `core` AND drift[busquets] < median of the whole population."""
     core_d = drift.loc[list(core)]

@@ -112,7 +112,7 @@ def bh(pvals):
 
 
 def season_condition(d, era, season, sign):
-    """D32. Returns (holds, season_means Series, midpoint). midpoint = (raw Pep mean + raw LE mean)/2 of d.
+    """Returns (holds, season_means Series, midpoint). midpoint = (raw Pep mean + raw LE mean)/2 of d.
     LE seasons must lie on the predicted side (sign * (mean - mid) > 0), Pep seasons on the other side."""
     df = pd.DataFrame({"d": np.asarray(d, float), "era": np.asarray(era), "season": np.asarray(season)}).dropna(subset=["d"])
     mid = (df[df.era == ERA_PEP].d.mean() + df[df.era == ERA_LE].d.mean()) / 2

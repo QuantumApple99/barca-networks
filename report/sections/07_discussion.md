@@ -16,7 +16,7 @@ Three results should not be leaned on (Section 6.3). The midfield-triangle diffe
 
 ## 7.4 Pre-registration and the one disclosed change
 
-Freezing the O1 and O2 rules before running them (D15) removed my freedom to reinterpret the result. The clearest case is the main finding: M1 and M2 came out opposite to H2, and the frozen two-sided rule (D27) left no way to read that as partial support. The one change after a first run is D41: after a first O2 run, an independent re-run found at least five near-equal k-means solutions, so I fixed the official clustering as the lowest-inertia solution over 1,000 starts. All five solutions pass every O2 criterion, and the first-run figures are in the decision log. The registration is self-imposed, with git history as the timestamp, and not an external registry.
+Freezing the O1 and O2 rules before running them removed my freedom to reinterpret the result. The clearest case is the main finding: M1 and M2 came out opposite to H2, and the frozen two-sided rule left no way to read that as partial support. The one change came after a first O2 run: an independent re-run found at least five near-equal k-means solutions, so I fixed the official clustering as the lowest-inertia solution over 1,000 starts. All five solutions pass every O2 criterion, and Section 4.4 reports the first-run figures. The registration is self-imposed: the rules were written down before the runs, but not lodged with an external registry.
 
 ## 7.5 Limitations
 

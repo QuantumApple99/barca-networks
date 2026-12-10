@@ -2,10 +2,10 @@
 
 ## 5.1 Method
 
-O3 uses the same 25-feature passing profiles as O2, z-scored over all 101 player-seasons (D33). For each player and era, the **era profile** is the minutes-weighted average of his qualifying season profiles (D14, D42). Two quantities follow from it:
+O3 uses the same 25-feature passing profiles as O2, z-scored over all 101 player-seasons. For each player and era, the **era profile** is the minutes-weighted average of his qualifying season profiles. Two quantities follow from it:
 
 - **Drift:** for players who qualified (≥ 900 minutes) in both eras, the cosine distance between their Guardiola and Luis Enrique profiles. Cosine distance compares the *shape* of the passing profile, not its size: 0 means an identical pattern, 1 means unrelated, 2 means opposite.
-- **Successors:** for players whose Guardiola-era role was handed on (Xavi, Puyol, Villa, Pedro; D44), the three Luis Enrique-era profiles of *other* players that are most similar to the departing player's Guardiola profile (D43).
+- **Successors:** for players whose Guardiola-era role was handed on (Xavi, Puyol, Villa, Pedro), the three Luis Enrique-era profiles of *other* players that are most similar to the departing player's Guardiola profile.
 
 Uncertainty comes from 200 bootstrap resamples of each player's matches, with the features and z-scores recomputed each time.
 

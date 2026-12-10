@@ -2,11 +2,11 @@
 
 ::center Aniket Panthri (apanthri) · SI 671 Data Mining · University of Michigan · December 2026
 
-::center Code and decision log: https://github.com/QuantumApple99/barca-networks
+::center Code: https://github.com/QuantumApple99/barca-networks
 
 # Abstract
 
-Football style is often described but rarely measured. Using StatsBomb open event data for 246 La Liga matches, I compare Barcelona's treble-winning sides under Guardiola (2008/09–2011/12) and Luis Enrique (2014/15–2016/17). I turn each match into a pass network and score it with PageRank and betweenness centrality, discover player roles with PCA and k-means on passing profiles, and track role succession with cosine similarity. The comparison between eras uses stratified permutation tests whose decision rules were committed to a public repository before any result was computed. Neither hypothesis was supported. The expected concentration of play around the front three under Luis Enrique was reversed: Guardiola's Barcelona was the more hub-centred team, with Xavi as the hub, in the main analysis and in all seven robustness variants. Players' passing profiles fall into six roles that match established tactical names. The deep-lying playmaker's share of minutes halved (32% to 16%) and the advanced playmaker's more than doubled (10% to 24%; exact p = 1/35). No later player closely resembles Xavi's profile. The code regenerates every table byte-identically from the raw data in about two minutes.
+Football style is often described but rarely measured. Using StatsBomb open event data for 246 La Liga matches, I compare Barcelona's treble-winning sides under Guardiola (2008/09–2011/12) and Luis Enrique (2014/15–2016/17). I turn each match into a pass network and score it with PageRank and betweenness centrality, discover player roles with PCA and k-means on passing profiles, and track role succession with cosine similarity. The comparison between eras uses stratified permutation tests whose decision rules were fixed in advance, before any result was computed. Neither hypothesis was supported. The expected concentration of play around the front three under Luis Enrique was reversed: Guardiola's Barcelona was the more hub-centred team, with Xavi as the hub, in the main analysis and in all seven robustness variants. Players' passing profiles fall into six roles that match established tactical names. The deep-lying playmaker's share of minutes halved (32% to 16%) and the advanced playmaker's more than doubled (10% to 24%; exact p = 1/35). No later player closely resembles Xavi's profile. The code regenerates every table byte-identically from the raw data in about two minutes.
 
 # 1. Introduction
 
@@ -25,11 +25,11 @@ The project has three objectives:
 
 Section 6 checks how far the results depend on my analysis choices.
 
-**Contributions.** (1) A between-era comparison with a pre-registered test: every metric, decision rule and statistic was frozen and committed to a public repository before any comparison between eras was run. (2) Player roles discovered from passing profiles, checked for separation, stability and agreement with listed positions, and given established tactical names only after clustering. (3) A role-succession analysis that asks who changed and who took over.
+**Contributions.** (1) A between-era comparison with a pre-registered test: every metric, decision rule and statistic was fixed in writing before any comparison between eras was run. (2) Player roles discovered from passing profiles, checked for separation, stability and agreement with listed positions, and given established tactical names only after clustering. (3) A role-succession analysis that asks who changed and who took over.
 
 **Preview of findings.** The main hypothesis was reversed. H1 and H2 are both not supported under the frozen rule. The clearest effects run opposite to H2: Guardiola's Barcelona was the *more* unequal and *more* hub-centred team, relative to its opponents, with Xavi as the hub. Six roles emerge from the passing data. The deep-lying playmaker's share of minutes halved and the advanced playmaker's, around Messi, more than doubled. Nobody took over Xavi's profile as a whole. Read together, the results describe a shift from a hub-and-spoke network to a flatter one.
 
-Throughout the report, decision IDs in parentheses such as (D15) refer to entries in the public decision log, `docs/DECISIONS.md`, which records each design choice with its date and rationale. Numbers in square brackets, such as [1], are literature references.
+Numbers in square brackets, such as [1], are literature references.
 
 ## 1.1 Related work
 
@@ -52,24 +52,24 @@ I use StatsBomb Open Data [1], which records every on-ball event in a match (pas
 
 That is 246 of the 266 league matches played. StatsBomb's Barcelona files were collected around Lionel Messi's career, so outside 2015/16 (a complete season) they mostly cover matches Messi played. Both 2008/09 matches against Mallorca are absent. The comparison is therefore best read as "Barcelona with Messi", which describes nearly every match in both eras.
 
-For each match I also record home/away and the opponent's final league position. I compute the final tables from the match results on football-data.co.uk [15], using La Liga's head-to-head tiebreak (D22). The 2015/16 table computed this way is identical to one built from StatsBomb's own complete 2015/16 results. Opponents are grouped into three tiers (finished 1–4, 5–10 or 11–20), giving six home/away × tier strata (D10). The smallest stratum holds 9 matches per era.
+For each match I also record home/away and the opponent's final league position. I compute the final tables from the match results on football-data.co.uk [15], using La Liga's head-to-head tiebreak. The 2015/16 table computed this way is identical to one built from StatsBomb's own complete 2015/16 results. Opponents are grouped into three tiers (finished 1–4, 5–10 or 11–20), giving six home/away × tier strata. The smallest stratum holds 9 matches per era.
 
 ## 2.2 Passes
 
-The 246 matches contain 255,199 pass events across both teams. A pass is **completed** when StatsBomb records no failed outcome for it (D20). Barcelona completed 86.3% of its passes and its opponents 71.5%, which is one reason every team-level metric is analysed as *Barcelona minus opponent* within the same match. All pass types count, including set pieces (corners, free kicks, throw-ins, goal kicks and kick-offs). Set pieces make up 16% of completed passes and are tagged so that a robustness check can remove them.
+The 246 matches contain 255,199 pass events across both teams. A pass is **completed** when StatsBomb records no failed outcome for it. Barcelona completed 86.3% of its passes and its opponents 71.5%, which is one reason every team-level metric is analysed as *Barcelona minus opponent* within the same match. All pass types count, including set pieces (corners, free kicks, throw-ins, goal kicks and kick-offs). Set pieces make up 16% of completed passes and are tagged so that a robustness check can remove them.
 
 ## 2.3 Pass networks
 
 For each match and each team I build a **directed, weighted pass network**. Nodes are players, and an edge *i → j* carries the number of completed passes from *i* to *j*.
 
-- **Team-style networks (O1)** use the **starting XI only**, from kick-off until that team's first substitution or red card (D08, D21). Cutting the network there keeps exactly 11 nodes and avoids mixing players who were never on the pitch together.
+- **Team-style networks (O1)** use the **starting XI only**, from kick-off until that team's first substitution or red card. Cutting the network there keeps exactly 11 nodes and avoids mixing players who were never on the pitch together.
   - Barcelona's networks cover 60.0 minutes on average (median 61.8); opponents' cover 56.6.
   - 236 of Barcelona's 246 windows end on a substitution, 8 on a red card, and 2 run the full match.
   - Together they hold 133,950 completed passes: 98,289 by Barcelona and 35,661 by opponents.
-  - In 27 matches one team's window lasts under 30 minutes, usually because of an early substitution or a red card. These matches stay in the main analysis, and a robustness check removes them (D25). Two alternative cut-offs are also tested: the first substitution by *either* team, and the full match.
-- **Player-profile networks (O2, O3)** use the **full match** with every player who appeared, so that substitutes contribute to their season profiles (D13).
+  - In 27 matches one team's window lasts under 30 minutes, usually because of an early substitution or a red card. These matches stay in the main analysis, and a robustness check removes them. Two alternative cut-offs are also tested: the first substitution by *either* team, and the full match.
+- **Player-profile networks (O2, O3)** use the **full match** with every player who appeared, so that substitutes contribute to their season profiles.
 
-Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF; D24), and the player's mean touch location within the window. That location is used by the midfield-triangle metric (D09). Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. The table below traces the raw data to the analysis sets. Figure 1 shows one starting-XI network from each era.
+Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF), and the player's mean touch location within the window. That location is used by the midfield-triangle metric. Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. The table below traces the raw data to the analysis sets. Figure 1 shows one starting-XI network from each era.
 
 | Stage | Count |
 |---|---|
@@ -85,7 +85,7 @@ Each node also carries the player's starting position, mapped to seven groups (G
 
 ## 2.4 Validation
 
-Every stage was checked against the raw files. For match 69276 (Barcelona 3–0 Atlético Madrid, 2011) the pipeline reproduces the raw totals of 1,196 passes, 1,138 with a recipient and 1,022 completed. Independently recomputed window cut-offs match the pipeline for 24 team-matches, and network edge weights sum to independently counted completed passes for 60 team-matches. Substitution times from lineups agree with substitution events to within 0.15 minutes. One source error was found: in match 70220 StatsBomb's lineup places 12 Barcelona players on the pitch for about five minutes, which affects minutes played only and is left as recorded (D26).
+Every stage was checked against the raw files. For match 69276 (Barcelona 3–0 Atlético Madrid, 2011) the pipeline reproduces the raw totals of 1,196 passes, 1,138 with a recipient and 1,022 completed. Independently recomputed window cut-offs match the pipeline for 24 team-matches, and network edge weights sum to independently counted completed passes for 60 team-matches. Substitution times from lineups agree with substitution events to within 0.15 minutes. One source error was found: in match 70220 StatsBomb's lineup places 12 Barcelona players on the pitch for about five minutes, which affects minutes played only and is left as recorded.
 
 # 3. O1: Did the Two Styles Really Differ?
 
@@ -97,19 +97,19 @@ For every match I compute five metrics on each team's starting-XI pass network (
 |---|---|---|---|
 | M1 Gini of PageRank | How unequal the players' importance is in the passing | H2 | higher |
 | M2 Betweenness centralization | How much play has to go through one bridge player | H1, H2 | higher |
-| M3 Central-midfield triangle share | Share of closed passing triangles formed by central players (D09) | H1 | lower |
-| M4 Front-line reception share | Share of passes received by the forward line (D24) | H2 | higher |
-| M5 Progressive pass share | Share of passes, from outside the team's own defensive 40%, that end ≥ 25% closer to goal (D28) | H2 | higher |
+| M3 Central-midfield triangle share | Share of closed passing triangles formed by central players | H1 | lower |
+| M4 Front-line reception share | Share of passes received by the forward line | H2 | higher |
+| M5 Progressive pass share | Share of passes, from outside the team's own defensive 40%, that end ≥ 25% closer to goal | H2 | higher |
 
-**The era effect T** is the Luis Enrique minus Guardiola difference in these per-match values. It is estimated *within* six strata (home/away × opponent's final league position 1–4, 5–10, 11–20) and then averaged, so it compares like with like (D10, D31).
+**The era effect T** is the Luis Enrique minus Guardiola difference in these per-match values. It is estimated *within* six strata (home/away × opponent's final league position 1–4, 5–10, 11–20) and then averaged, so it compares like with like.
 
-- **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided; D27).
+- **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided).
 - **Uncertainty:** a stratified bootstrap 95% confidence interval (10,000 resamples).
 - **Multiple testing:** Benjamini–Hochberg [12] across the five metrics.
 
-All of these rules, and the decision rule below, were fixed and committed to the public repository before any comparison between eras was run (D15, D27–D32).
+All of these rules, and the decision rule below, were fixed in writing before any comparison between eras was run.
 
-**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign, and all seven season averages fall on their era's predicted side of the midpoint between the two era means (D32). H1 needs both of its metrics to support it (M2, M3). H2 needs at least three of its four (M1, M2, M4, M5).
+**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign, and all seven season averages fall on their era's predicted side of the midpoint between the two era means. H1 needs both of its metrics to support it (M2, M3). H2 needs at least three of its four (M1, M2, M4, M5).
 
 ## 3.2 Results
 
@@ -121,7 +121,7 @@ All of these rules, and the decision rule below, were fixed and committed to the
 | M4 Front-line reception share | +0.037 (+0.008, +0.067) | 0.019 | 0.030 | yes | fails |
 | M5 Progressive pass share | +0.009 (−0.006, +0.024) | 0.28 | 0.28 | — | fails |
 
-\* n = 236 matches; 10 team windows with no qualifying triangle, all short, are excluded from M3 only (D29). All other metrics use n = 246.
+\* n = 236 matches; 10 team windows with no qualifying triangle, all short, are excluded from M3 only. All other metrics use n = 246.
 
 The two smallest p-values sit at the permutation floor of 1/10,001: not one of the 10,000 shuffles produced a difference as large. An ordinary regression of each metric on era, home/away and opponent position (HC3 standard errors) gives era coefficients within 0.001 of T for every metric.
 
@@ -161,9 +161,9 @@ Under Guardiola, the passing network had one dominant hub, Xavi. Under Luis Enri
 
 ## 4.1 Method
 
-**Unit.** Each Barcelona player-season with at least 900 La Liga minutes is one row. Goalkeepers are excluded, because their passing is so different that they would form a trivial cluster of their own (D34). That leaves **101 outfield player-seasons** across the seven seasons.
+**Unit.** Each Barcelona player-season with at least 900 La Liga minutes is one row. Goalkeepers are excluded, because their passing is so different that they would form a trivial cluster of their own. That leaves **101 outfield player-seasons** across the seven seasons.
 
-**Profile.** Each player-season becomes a vector of 25 features describing *how* the player passes, not where the team sheet lists them (D33, D35):
+**Profile.** Each player-season becomes a vector of 25 features describing *how* the player passes, not where the team sheet lists them:
 
 | Group | Features |
 |---|---|
@@ -172,13 +172,13 @@ Under Guardiola, the passing network had one dominant hub, Xavi. Under Luis Enri
 | Space (18) | Share of passes *made* from, and *received* in, each cell of a 3 × 3 grid over the pitch |
 | Style (3) | Progressive-pass share, mean pass length, forward-pass share |
 
-**Mining.** The features are standardized (z-scores). PCA then keeps the fewest components that explain at least 80% of the variance, and k-means groups the player-seasons for k = 3–6. The k with the highest silhouette is chosen, a rule fixed in advance (D36). The official clustering for that k is the lowest-inertia solution over 1,000 random starts (D41; see 4.4).
+**Mining.** The features are standardized (z-scores). PCA then keeps the fewest components that explain at least 80% of the variance, and k-means groups the player-seasons for k = 3–6. The k with the highest silhouette is chosen, a rule fixed in advance. The official clustering for that k is the lowest-inertia solution over 1,000 random starts.
 
 **Checks** (all fixed before clustering):
 - **Separation:** silhouette ≥ 0.25 [13].
-- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) [14] against the original roles must be ≥ 0.7 (D37).
-- **Validity:** the roles must broadly agree with listed positions (ARI > 0.3), yet split at least one position group (D38).
-- **Era comparison:** the minutes-weighted role mix is compared between eras with an exact permutation test over all 35 ways to assign the seven seasons to two eras (D12, D39).
+- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) [14] against the original roles must be ≥ 0.7.
+- **Validity:** the roles must broadly agree with listed positions (ARI > 0.3), yet split at least one position group.
+- **Era comparison:** the minutes-weighted role mix is compared between eras with an exact permutation test over all 35 ways to assign the seven seasons to two eras.
 
 ## 4.2 Results
 
@@ -198,7 +198,7 @@ Silhouette rises steadily with k: 0.328, 0.355, 0.384 and 0.396 for k = 3, 4, 5,
 
 **All five success criteria are met.**
 
-The clusters were named afterwards, using established tactical terms that match each cluster's defining features (D45):
+The clusters were named afterwards, using established tactical terms that match each cluster's defining features:
 
 | Role | n | Defining passing pattern | Typical members |
 |---|---|---|---|
@@ -232,16 +232,16 @@ Two shifts carry almost all of the change. **The deep-lying playmaker role's sha
 
 ## 4.4 A note on near-equal solutions
 
-For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual players are less certain, however. Across 200 refits from different random starts, the least stable assignments are Fàbregas 2011/12, Keita (2008/09 and 2010/11), Mascherano 2014/15 and most of Iniesta's seasons. In roughly half of the refits those Iniesta seasons move to the left-sided role, because he played on the left of the midfield three. I report the lowest-inertia solution over 1,000 starts (D41). That choice was made after the first run, and it is disclosed in the decision log together with the first-run figures (silhouette 0.400, stability 0.735, ARI vs positions 0.378).
+For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual players are less certain, however. Across 200 refits from different random starts, the least stable assignments are Fàbregas 2011/12, Keita (2008/09 and 2010/11), Mascherano 2014/15 and most of Iniesta's seasons. In roughly half of the refits those Iniesta seasons move to the left-sided role, because he played on the left of the midfield three. I report the lowest-inertia solution over 1,000 starts. That choice was made after the first run; the first-run figures were (silhouette 0.400, stability 0.735, ARI vs positions 0.378).
 
 # 5. O3: How Roles Changed Hands
 
 ## 5.1 Method
 
-O3 uses the same 25-feature passing profiles as O2, z-scored over all 101 player-seasons (D33). For each player and era, the **era profile** is the minutes-weighted average of his qualifying season profiles (D14, D42). Two quantities follow from it:
+O3 uses the same 25-feature passing profiles as O2, z-scored over all 101 player-seasons. For each player and era, the **era profile** is the minutes-weighted average of his qualifying season profiles. Two quantities follow from it:
 
 - **Drift:** for players who qualified (≥ 900 minutes) in both eras, the cosine distance between their Guardiola and Luis Enrique profiles. Cosine distance compares the *shape* of the passing profile, not its size: 0 means an identical pattern, 1 means unrelated, 2 means opposite.
-- **Successors:** for players whose Guardiola-era role was handed on (Xavi, Puyol, Villa, Pedro; D44), the three Luis Enrique-era profiles of *other* players that are most similar to the departing player's Guardiola profile (D43).
+- **Successors:** for players whose Guardiola-era role was handed on (Xavi, Puyol, Villa, Pedro), the three Luis Enrique-era profiles of *other* players that are most similar to the departing player's Guardiola profile.
 
 Uncertainty comes from 200 bootstrap resamples of each player's matches, with the features and z-scores recomputed each time.
 
@@ -294,7 +294,7 @@ Bootstrap support for each successor: Busquets and Messi stay in Xavi's top 3 in
 
 # 6. Robustness
 
-All checks below were listed before they were run (D46). They are descriptive: they show how much the main results depend on my analysis choices, and they cannot overturn the pre-registered verdicts.
+All checks below were listed before they were run. They are descriptive: they show how much the main results depend on my analysis choices, and they cannot overturn the pre-registered verdicts.
 
 ## 6.1 O1: team style in the main analysis and seven variants
 
@@ -367,7 +367,7 @@ Three results should not be leaned on (Section 6.3). The midfield-triangle diffe
 
 ## 7.4 Pre-registration and the one disclosed change
 
-Freezing the O1 and O2 rules before running them (D15) removed my freedom to reinterpret the result. The clearest case is the main finding: M1 and M2 came out opposite to H2, and the frozen two-sided rule (D27) left no way to read that as partial support. The one change after a first run is D41: after a first O2 run, an independent re-run found at least five near-equal k-means solutions, so I fixed the official clustering as the lowest-inertia solution over 1,000 starts. All five solutions pass every O2 criterion, and the first-run figures are in the decision log. The registration is self-imposed, with git history as the timestamp, and not an external registry.
+Freezing the O1 and O2 rules before running them removed my freedom to reinterpret the result. The clearest case is the main finding: M1 and M2 came out opposite to H2, and the frozen two-sided rule left no way to read that as partial support. The one change came after a first O2 run: an independent re-run found at least five near-equal k-means solutions, so I fixed the official clustering as the lowest-inertia solution over 1,000 starts. All five solutions pass every O2 criterion, and Section 4.4 reports the first-run figures. The registration is self-imposed: the rules were written down before the runs, but not lodged with an external registry.
 
 ## 7.5 Limitations
 
@@ -406,7 +406,6 @@ The results describe two squads and two coaches together, not the effect of a co
 - **Code repository** (public): https://github.com/QuantumApple99/barca-networks. `python run_all.py` regenerates every report table byte-identically from the raw data in about two minutes, and 56 tests cover the pipeline, metrics, statistics, roles, succession, robustness and the app.
 - **Dashboard** (Streamlit, three views: network viewer for O1, role map on the PCA plane for O2, similar-player search for O3). It reads the committed processed data, so no raw data are needed.
 - **This report**, and a **video** walkthrough (about 5 minutes) submitted with it.
-- **Decision log**, `docs/DECISIONS.md`: every methodological decision with its date, rationale, alternatives and status, which serves as an audit trail from the frozen rules to the reported results.
 
 **How to run.** With Python 3.12 or later:
 

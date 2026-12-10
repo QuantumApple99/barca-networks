@@ -33,7 +33,7 @@ def m1(G):
 
 def m2(G):
     """Freeman betweenness centralization: sum(max c - c_v)/(n-1), normalized directed
-    betweenness with distance = 1/weight (D30)."""
+    betweenness with distance = 1/weight."""
     H = nx.DiGraph()
     H.add_nodes_from(G.nodes)
     for a, b, d in G.edges(data=True):
@@ -65,7 +65,7 @@ def _central(nd):
 
 
 def m3(G, min_edge=MIN_EDGE):
-    """Central triangle weight / total triangle weight; NaN if no triangles (D29)."""
+    """Central triangle weight / total triangle weight; NaN if no triangles."""
     tri = triangles(G, min_edge)
     total = sum(w for _, w in tri)
     if not tri or total == 0:

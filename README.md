@@ -8,7 +8,7 @@ Do Barcelona's two treble-winning sides, Guardiola's (2008/09–2011/12) and Lui
 
 ## Results
 
-**Era comparison** (Luis Enrique minus Guardiola, opponent-stratified permutation tests, Benjamini–Hochberg adjusted; decision rules committed to this repo before any comparison was run):
+**Era comparison** (Luis Enrique minus Guardiola, opponent-stratified permutation tests, Benjamini–Hochberg adjusted; decision rules fixed before any comparison was run):
 
 | Metric | Difference (95% CI) | p (BH) | Matches the hypothesis? |
 |---|---|---|---|
@@ -31,8 +31,6 @@ The full write-up, with methods, robustness checks and discussion, is in [`repor
 - **Roles:** player-season passing profiles → PCA (4 components) → k-means, with silhouette, bootstrap stability and k-selection gates fixed in advance.
 - **Succession:** cosine drift for players who stayed; nearest-profile search for players who left.
 - **Dashboard:** a Streamlit app for exploring networks, roles and successors match by match.
-
-Every methodological choice, including the one change made after a first run, is logged with its reason in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Quickstart
 
@@ -62,7 +60,6 @@ streamlit run app/streamlit_app.py       # dashboard; runs from the committed da
 - `app/`: Streamlit dashboard
 - `data/processed/`: derived tables (parquet); `data/external/`: league standings and their sources
 - `report/`: technical report, figures and tables
-- `docs/DECISIONS.md`: decision log
 
 ## Data, contributions and AI use
 

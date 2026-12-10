@@ -1,4 +1,4 @@
-"""Stage 4: O2 player roles (D33-D40). Run: python notebooks/03_O2_roles.py (needs stage 1 processed data)."""
+"""Stage 4: O2 player roles. Run: python notebooks/03_O2_roles.py (needs stage 1 processed data)."""
 import sys
 import time
 from pathlib import Path
@@ -183,10 +183,10 @@ def main():
     plots(U, res, roles.FEATURES)
     runs = [S]
     sil = float(res["fit"]["table"].set_index("k").silhouette[res["fit"]["k"]])
-    if sil < 0.25:                                   # D40 fallback
+    if sil < 0.25:                                   # fallback
         res2 = roles.run_analysis(ms, units, U, roles.SPATIAL, n_boot=N_BOOT, n_init_boot=N_INIT_BOOT)
         write_run("fallback (18 spatial)", roles.SPATIAL, res2, U, "_fallback")
-        runs.append(summary("fallback (18 spatial features, D40)", res2))
+        runs.append(summary("fallback (18 spatial features)", res2))
         O2 = O[["season", "era", "player_id", "player", "minutes", "position_group"]].copy()
         O2["cluster"] = [f"Role {c}" for c in res2["labels"]]
         O2["PC1"], O2["PC2"] = res2["fit"]["scores"][:, 0], res2["fit"]["scores"][:, 1]

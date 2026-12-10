@@ -2,9 +2,9 @@
 
 ## 4.1 Method
 
-**Unit.** Each Barcelona player-season with at least 900 La Liga minutes is one row. Goalkeepers are excluded, because their passing is so different that they would form a trivial cluster of their own (D34). That leaves **101 outfield player-seasons** across the seven seasons.
+**Unit.** Each Barcelona player-season with at least 900 La Liga minutes is one row. Goalkeepers are excluded, because their passing is so different that they would form a trivial cluster of their own. That leaves **101 outfield player-seasons** across the seven seasons.
 
-**Profile.** Each player-season becomes a vector of 25 features describing *how* the player passes, not where the team sheet lists them (D33, D35):
+**Profile.** Each player-season becomes a vector of 25 features describing *how* the player passes, not where the team sheet lists them:
 
 | Group | Features |
 |---|---|
@@ -13,13 +13,13 @@
 | Space (18) | Share of passes *made* from, and *received* in, each cell of a 3 × 3 grid over the pitch |
 | Style (3) | Progressive-pass share, mean pass length, forward-pass share |
 
-**Mining.** The features are standardized (z-scores). PCA then keeps the fewest components that explain at least 80% of the variance, and k-means groups the player-seasons for k = 3–6. The k with the highest silhouette is chosen, a rule fixed in advance (D36). The official clustering for that k is the lowest-inertia solution over 1,000 random starts (D41; see 4.4).
+**Mining.** The features are standardized (z-scores). PCA then keeps the fewest components that explain at least 80% of the variance, and k-means groups the player-seasons for k = 3–6. The k with the highest silhouette is chosen, a rule fixed in advance. The official clustering for that k is the lowest-inertia solution over 1,000 random starts.
 
 **Checks** (all fixed before clustering):
 - **Separation:** silhouette ≥ 0.25 [13].
-- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) [14] against the original roles must be ≥ 0.7 (D37).
-- **Validity:** the roles must broadly agree with listed positions (ARI > 0.3), yet split at least one position group (D38).
-- **Era comparison:** the minutes-weighted role mix is compared between eras with an exact permutation test over all 35 ways to assign the seven seasons to two eras (D12, D39).
+- **Stability:** across 200 bootstrap resamples of each player's matches, with every step refitted, the median adjusted Rand index (ARI) [14] against the original roles must be ≥ 0.7.
+- **Validity:** the roles must broadly agree with listed positions (ARI > 0.3), yet split at least one position group.
+- **Era comparison:** the minutes-weighted role mix is compared between eras with an exact permutation test over all 35 ways to assign the seven seasons to two eras.
 
 ## 4.2 Results
 
@@ -39,7 +39,7 @@ Silhouette rises steadily with k: 0.328, 0.355, 0.384 and 0.396 for k = 3, 4, 5,
 
 **All five success criteria are met.**
 
-The clusters were named afterwards, using established tactical terms that match each cluster's defining features (D45):
+The clusters were named afterwards, using established tactical terms that match each cluster's defining features:
 
 | Role | n | Defining passing pattern | Typical members |
 |---|---|---|---|
@@ -73,4 +73,4 @@ Two shifts carry almost all of the change. **The deep-lying playmaker role's sha
 
 ## 4.4 A note on near-equal solutions
 
-For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual players are less certain, however. Across 200 refits from different random starts, the least stable assignments are Fàbregas 2011/12, Keita (2008/09 and 2010/11), Mascherano 2014/15 and most of Iniesta's seasons. In roughly half of the refits those Iniesta seasons move to the left-sided role, because he played on the left of the midfield three. I report the lowest-inertia solution over 1,000 starts (D41). That choice was made after the first run, and it is disclosed in the decision log together with the first-run figures (silhouette 0.400, stability 0.735, ARI vs positions 0.378).
+For k = 6 there are at least five clusterings within 0.12% of the best inertia, and they agree at ARI 0.76–0.92. Every one of them passes all five criteria, so the conclusions don't depend on which is reported. Individual players are less certain, however. Across 200 refits from different random starts, the least stable assignments are Fàbregas 2011/12, Keita (2008/09 and 2010/11), Mascherano 2014/15 and most of Iniesta's seasons. In roughly half of the refits those Iniesta seasons move to the left-sided role, because he played on the left of the midfield three. I report the lowest-inertia solution over 1,000 starts. That choice was made after the first run; the first-run figures were (silhouette 0.400, stability 0.735, ARI vs positions 0.378).
