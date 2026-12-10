@@ -102,6 +102,17 @@ while i < len(lines):
     line = lines[i].rstrip()
     if not line:
         i += 1; continue
+    if line.startswith("```"):   # fenced code block: monospace, shaded, one paragraph per line
+        i += 1
+        while i < len(lines) and not lines[i].startswith("```"):
+            p = doc.add_paragraph(); pf = p.paragraph_format
+            pf.space_after = Pt(0); pf.space_before = Pt(0); pf.left_indent = Inches(0.2)
+            r = p.add_run(lines[i].rstrip() or " "); r.font.name = "Courier New"; r.font.size = Pt(BASE - 2)
+            shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), "F2F4F8")
+            p._p.get_or_add_pPr().append(shd)
+            i += 1
+        doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
+        i += 1; continue
     if line.startswith("# ") and not seen_title:
         seen_title = True
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER

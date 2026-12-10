@@ -22,7 +22,7 @@ Do Barcelona's two treble-winning sides, Guardiola's (2008/09–2011/12) and Lui
 
 **Succession:** Xavi's closest successor by cosine similarity is Busquets at 0.42; for every other reference player the closest match scores 0.83 or above. His job was spread across the team, not inherited.
 
-The full write-up, with methods, robustness checks and discussion, is in [`report/report.md`](report/report.md).
+The full write-up, with methods, robustness checks and discussion, is in [`report/SI671_Report_apanthri.pdf`](report/SI671_Report_apanthri.pdf) (Markdown source: [`report/report.md`](report/report.md)).
 
 ## How it works
 
@@ -40,7 +40,7 @@ Every methodological choice, including the one change made after a first run, is
 pip install -r requirements.txt          # Python 3.12+
 ./scripts/download.sh                    # ~800 MB of StatsBomb JSON into data/raw/ (not committed)
 python run_all.py                        # raw → processed → every table and figure, ~2 minutes
-pytest                                   # pipeline, metrics, statistics, roles, succession, robustness, app
+pytest                                   # pipeline, metrics, statistics, roles, succession, robustness, app (7 raw-data tests skip until download.sh has run)
 streamlit run app/streamlit_app.py       # dashboard; runs from the committed data/processed, no download needed
 ```
 

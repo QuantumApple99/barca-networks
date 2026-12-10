@@ -26,6 +26,9 @@ Freezing the O1 and O2 rules before running them (D15) removed my freedom to rei
 - **Seven seasons.** The role-mix test has only 35 possible labelings and cannot give a p-value below 0.029. Era-level conclusions rest on two groups of seasons.
 - **Names are interpretive.** The clusters come from the data; the tactical names, and the descriptive label for the left-sided cluster, were attached afterwards. Silhouette was still rising at k = 6, the largest k allowed, so a finer split might also fit.
 
-## 7.6 Future work
+## 7.6 Follow-up studies
 
-More seasons and coaches would show whether the change is gradual or abrupt, for example by locating change points in the season-level metrics. Tracking data would add off-ball movement that event data cannot see. Other clubs would test whether the hub-to-flatter shift is specific to Barcelona. Opponent-adjusted models, which let each match's opponent shape the expected network, would be a stronger control than the stratified design used here.
+1. **Fill the gap between the eras.** StatsBomb Open Data also covers Barcelona's 2012/13 and 2013/14 seasons (Vilanova and Martino) and 2004/05 to 2020/21 overall. Running the frozen pipeline on all 17 seasons, with change-point detection on the season-level M1 and M2, would show whether the hub-to-flatter shift happened at a coaching change or gradually with Xavi's decline, which the season overlap in Section 3 suggests.
+2. **Place Barcelona among its peers.** The 2015/16 La Liga file is a complete season (380 matches). Computing M1–M5 for all 20 teams would show whether Barcelona's concentration is unusual for the league or typical of possession sides.
+3. **A stronger opponent control.** A mixed-effects model with a random effect per opponent would replace the six opponent strata, and would use every opponent's repeated meetings with Barcelona.
+4. **Soft roles for borderline players.** A Gaussian mixture model in place of k-means would give each player-season a probability per role, so players such as Iniesta, who sit between two roles (Section 4.4), are described as mixed rather than forced into one.

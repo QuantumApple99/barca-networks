@@ -28,7 +28,17 @@ For each match and each team I build a **directed, weighted pass network**. Node
   - In 27 matches one team's window lasts under 30 minutes, usually because of an early substitution or a red card. These matches stay in the main analysis, and a robustness check removes them (D25). Two alternative cut-offs are also tested: the first substitution by *either* team, and the full match.
 - **Player-profile networks (O2, O3)** use the **full match** with every player who appeared, so that substitutes contribute to their season profiles (D13).
 
-Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF; D24), and the player's mean touch location within the window. That location is used by the midfield-triangle metric (D09). Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. Figure 1 shows one starting-XI network from each era.
+Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF; D24), and the player's mean touch location within the window. That location is used by the midfield-triangle metric (D09). Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. The table below traces the raw data to the analysis sets. Figure 1 shows one starting-XI network from each era.
+
+| Stage | Count |
+|---|---|
+| Barcelona La Liga matches in the seven seasons | 266 |
+| Matches in StatsBomb Open Data (Guardiola + Luis Enrique) | 246 (136 + 110) |
+| Pass events, both teams | 255,199 |
+| Completed passes inside the starting-XI windows used by O1 | 133,950 (98,289 Barcelona, 35,661 opponents) |
+| Barcelona players who appear | 69 |
+| Player-seasons with at least 900 minutes | 108 |
+| Outfield player-seasons used by O2 and O3 (goalkeepers removed) | 101 |
 
 ![Figure 1. Barça starting-XI pass networks up to the first substitution, from the proposal's first pipeline output: vs Real Madrid on 29 Nov 2010 (Guardiola era, 5–0) and on 22 Mar 2015 (Luis Enrique era, 2–1). Node size = PageRank; edges with at least 3 passes. Two single matches, illustrative, not results.](../figures/fig1_pass_networks.png)
 

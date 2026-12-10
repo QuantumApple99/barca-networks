@@ -69,7 +69,17 @@ For each match and each team I build a **directed, weighted pass network**. Node
   - In 27 matches one team's window lasts under 30 minutes, usually because of an early substitution or a red card. These matches stay in the main analysis, and a robustness check removes them (D25). Two alternative cut-offs are also tested: the first substitution by *either* team, and the full match.
 - **Player-profile networks (O2, O3)** use the **full match** with every player who appeared, so that substitutes contribute to their season profiles (D13).
 
-Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF; D24), and the player's mean touch location within the window. That location is used by the midfield-triangle metric (D09). Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. Figure 1 shows one starting-XI network from each era.
+Each node also carries the player's starting position, mapped to seven groups (GK, CB, FB, DM, CM, W, CF; D24), and the player's mean touch location within the window. That location is used by the midfield-triangle metric (D09). Over the seven seasons, 69 Barcelona players appear. **108 player-seasons reach the 900-minute threshold** used for role discovery: 14, 16, 14 and 18 in Guardiola's seasons, and 17, 13 and 16 in Luis Enrique's. The table below traces the raw data to the analysis sets. Figure 1 shows one starting-XI network from each era.
+
+| Stage | Count |
+|---|---|
+| Barcelona La Liga matches in the seven seasons | 266 |
+| Matches in StatsBomb Open Data (Guardiola + Luis Enrique) | 246 (136 + 110) |
+| Pass events, both teams | 255,199 |
+| Completed passes inside the starting-XI windows used by O1 | 133,950 (98,289 Barcelona, 35,661 opponents) |
+| Barcelona players who appear | 69 |
+| Player-seasons with at least 900 minutes | 108 |
+| Outfield player-seasons used by O2 and O3 (goalkeepers removed) | 101 |
 
 ![Figure 1. Barça starting-XI pass networks up to the first substitution, from the proposal's first pipeline output: vs Real Madrid on 29 Nov 2010 (Guardiola era, 5–0) and on 22 Mar 2015 (Luis Enrique era, 2–1). Node size = PageRank; edges with at least 3 passes. Two single matches, illustrative, not results.](figures/fig1_pass_networks.png =6.0)
 
@@ -367,9 +377,12 @@ Freezing the O1 and O2 rules before running them (D15) removed my freedom to rei
 - **Seven seasons.** The role-mix test has only 35 possible labelings and cannot give a p-value below 0.029. Era-level conclusions rest on two groups of seasons.
 - **Names are interpretive.** The clusters come from the data; the tactical names, and the descriptive label for the left-sided cluster, were attached afterwards. Silhouette was still rising at k = 6, the largest k allowed, so a finer split might also fit.
 
-## 7.6 Future work
+## 7.6 Follow-up studies
 
-More seasons and coaches would show whether the change is gradual or abrupt, for example by locating change points in the season-level metrics. Tracking data would add off-ball movement that event data cannot see. Other clubs would test whether the hub-to-flatter shift is specific to Barcelona. Opponent-adjusted models, which let each match's opponent shape the expected network, would be a stronger control than the stratified design used here.
+1. **Fill the gap between the eras.** StatsBomb Open Data also covers Barcelona's 2012/13 and 2013/14 seasons (Vilanova and Martino) and 2004/05 to 2020/21 overall. Running the frozen pipeline on all 17 seasons, with change-point detection on the season-level M1 and M2, would show whether the hub-to-flatter shift happened at a coaching change or gradually with Xavi's decline, which the season overlap in Section 3 suggests.
+2. **Place Barcelona among its peers.** The 2015/16 La Liga file is a complete season (380 matches). Computing M1–M5 for all 20 teams would show whether Barcelona's concentration is unusual for the league or typical of possession sides.
+3. **A stronger opponent control.** A mixed-effects model with a random effect per opponent would replace the six opponent strata, and would use every opponent's repeated meetings with Barcelona.
+4. **Soft roles for borderline players.** A Gaussian mixture model in place of k-means would give each player-season a probability per role, so players such as Iniesta, who sit between two roles (Section 4.4), are described as mixed rather than forced into one.
 
 # 8. Conclusion
 
@@ -379,15 +392,33 @@ More seasons and coaches would show whether the change is gradual or abrupt, for
 | O2 | 3–6 roles; silhouette ≥ 0.25; stability ARI ≥ 0.7; ARI vs positions > 0.3 and ≥ 1 position split; role mix tested between eras | 6 roles; silhouette 0.396; stability 0.839; ARI vs positions 0.450; 3 positions split; role mix p = 1/35 | Yes (one variant at ≥ 1,200 min has stability 0.690) |
 | O3 | Drift ranking and successor table; Messi first of the core five and Busquets below the median | Messi 0.092 (first), Busquets 0.034 (median 0.074); successors for Xavi, Puyol, Villa, Pedro | Yes on the data; Messi's lead holds in only 52.5% of resamples |
 
-The central finding is a reversal. Barcelona's passing was more concentrated around one player under Guardiola than under Luis Enrique, and this holds under every way I built the networks. The roles discovered from passing profiles show where the ball went instead: the deep-lying playmaker's share of minutes halved and the advanced playmaker's more than doubled, and no one inherited Xavi's profile whole. The results describe two squads and two coaches together, not the effect of a coach. They also show the value of fixing the rules first: the main hypothesis was not supported, and the study can say so plainly.
+**Key findings.**
+1. **The concentration hypothesis is reversed (O1).** Barcelona's passing was more concentrated around one player under Guardiola than under Luis Enrique, relative to opponents, and this holds under every way I built the networks. Xavi was the top-PageRank player in 62% of Guardiola-era matches; no Luis Enrique-era player exceeded 18%.
+2. **The triangle and front-line stories do not hold up (O1).** Both move in the predicted direction on average but fail the season-level condition, and the triangle result depends on its definition. Neither hypothesis is supported.
+3. **Six passing roles cut across positions, and their mix shifted (O2).** The deep-lying playmaker's share of minutes halved (32% to 16%) and the advanced playmaker's more than doubled (10% to 24%), the most extreme of all 35 possible era splits.
+4. **Nobody replaced Xavi (O3).** His closest successor profile (Busquets, 0.42) is weak, while Puyol, Villa and Pedro each have an heir above 0.83.
+
+The results describe two squads and two coaches together, not the effect of a coach. They also show the value of fixing the rules first: the main hypothesis was not supported, and the study can say so plainly.
 
 # 9. Deliverables, Contributions and AI Use
 
 **Deliverables.**
 - **Code repository** (public): https://github.com/QuantumApple99/barca-networks. `python run_all.py` regenerates every report table byte-identically from the raw data in about two minutes, and 56 tests cover the pipeline, metrics, statistics, roles, succession, robustness and the app.
-- **Dashboard** (Streamlit, three views: network viewer for O1, role map on the PCA plane for O2, similar-player search for O3). Run it with `streamlit run app/streamlit_app.py`; it reads the committed processed data, so no raw data are needed.
+- **Dashboard** (Streamlit, three views: network viewer for O1, role map on the PCA plane for O2, similar-player search for O3). It reads the committed processed data, so no raw data are needed.
 - **This report**, and a **video** walkthrough (about 5 minutes) submitted with it.
 - **Decision log**, `docs/DECISIONS.md`: every methodological decision with its date, rationale, alternatives and status, which serves as an audit trail from the frozen rules to the reported results.
+
+**How to run.** With Python 3.12 or later:
+
+```
+git clone https://github.com/QuantumApple99/barca-networks.git
+cd barca-networks
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py    # dashboard, opens in the browser
+pytest                                # tests; 7 need the raw data below
+./scripts/download.sh                 # optional: raw StatsBomb files, 800 MB
+python run_all.py                     # optional: rebuild all tables/figures
+```
 
 **Data credit.** Data courtesy of StatsBomb. The event data are StatsBomb Open Data [1], used under StatsBomb's open-data terms, which ask that work based on the data credit StatsBomb as the source. League tables were computed from match results published by football-data.co.uk [15].
 
