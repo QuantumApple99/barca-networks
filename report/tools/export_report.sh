@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."          # report/
 PY=${PY:-python3}                # needs python-docx and pypdf (the 3.11 framework python has both)
 $PY build_report.py
-$PY tools/build_docx.py report.md SI671_Report_apanthri.docx 11
+$PY tools/build_docx_ieee.py report.md SI671_Report_apanthri.docx
 TMP="${TMPDIR:-/tmp}/export_report_$(date +%s).docx"   # unique name: Word can't reuse a stale in-memory copy
 cp SI671_Report_apanthri.docx "$TMP"
 rm -f SI671_Report_apanthri.pdf
