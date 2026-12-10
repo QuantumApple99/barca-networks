@@ -2,8 +2,8 @@
 US Letter; margins top 0.75", bottom 1", left/right 0.625"; title block in one column, body in two
 3.5" columns (0.25" gap); Times New Roman 10 pt, justified; section heads centered small caps;
 subsections italic; "Abstract—" paragraph; "Fig. N." captions; [n] references in 8 pt.
-Wide items (tables with >= 5 columns or long rows, figures listed in WIDE_FIGS, code blocks) span both
-columns via continuous section breaks.
+Tables and code blocks always sit inside one column (7.5 pt tables with tight cell margins, 6.5 pt code);
+only the appendix figures in WIDE_FIGS span both columns, via continuous section breaks.
 Usage: python3 build_docx_ieee.py report.md out.docx
 """
 import os, re, sys
@@ -19,7 +19,7 @@ src, out = sys.argv[1], sys.argv[2]
 FONT = "Times New Roman"
 BASE = 10
 COL_W, FULL_W, GAP = 3.5, 7.25, 0.25
-WIDE_FIGS = {"fig1_pass_networks", "o1_season_means", "o3_successors", "robust_o1"}
+WIDE_FIGS = {"o1_season_means", "o3_successors", "robust_o1"}
 
 doc = Document()
 sec = doc.sections[0]
@@ -92,7 +92,7 @@ def sub_head(text, level=2):
 def col_widths(rows, total):
     n = len(rows[0])
     w = [max(sum(len(r[ci]) for r in rows) / len(rows), 3) ** 0.6 for ci in range(n)]
-    floor = [max(0.4, 0.062 * max(len(wd) for r in rows for wd in r[ci].replace('*', '').split() or ['x']) + 0.1) for ci in range(n)]
+    floor = [max(0.3, 0.056 * max(len(wd) for r in rows for wd in r[ci].replace('*', '').split() or ['x']) + 0.08) for ci in range(n)]
     ws = [max(floor[ci], total * w[ci] / sum(w)) for ci in range(n)]
     scale = total / sum(ws)
     return [Inches(x * scale) for x in ws]
@@ -114,15 +114,15 @@ while i < len(lines):
     if not line:
         i += 1; continue
 
-    if line.startswith("```"):                       # code block: full width, 8 pt Courier
-        switch(1); i += 1
+    if line.startswith("```"):                       # code block: one column, 6.5 pt Courier
+        i += 1
         while i < len(lines) and not lines[i].startswith("```"):
-            p = doc.add_paragraph(); p.paragraph_format.left_indent = Inches(0.15)
-            r = p.add_run(lines[i].rstrip() or " "); r.font.name = "Courier New"; r.font.size = Pt(8)
+            p = doc.add_paragraph(); p.paragraph_format.left_indent = Inches(0.05)
+            r = p.add_run(lines[i].rstrip() or " "); r.font.name = "Courier New"; r.font.size = Pt(6.5)
             shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), "F2F2F2")
             p._p.get_or_add_pPr().append(shd); p.paragraph_format.keep_with_next = True; p.paragraph_format.keep_together = True; i += 1
         doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
-        switch(2); i += 1; continue
+        i += 1; continue
 
     if line.startswith("# ") and not seen_title:      # paper title
         seen_title = True
@@ -159,14 +159,14 @@ while i < len(lines):
             if not all(re.fullmatch(r":?-+:?", c) for c in cells):
                 rows.append(cells)
             i += 1
-        ncol = len(rows[0]); rowlen = sum(len(c) for r in rows for c in r) / len(rows)
-        floors = [0.062 * max(len(wd) for r in rows for wd in r[ci].replace('*', '').split() or ['x']) + 0.1 for ci in range(ncol)]
-        wide = ncol >= 5 or rowlen > 120 or sum(floors) > COL_W * 0.9 or (ncol >= 4 and rowlen > 90)
-        total = FULL_W if wide else COL_W
-        if wide: switch(1)
-        widths = col_widths(rows, total); fs = 8
+        ncol = len(rows[0])
+        widths = col_widths(rows, COL_W); fs = 7.5
         t = doc.add_table(rows=len(rows), cols=ncol)
         t.style = "Table Grid"; t.alignment = WD_TABLE_ALIGNMENT.CENTER; t.autofit = False
+        mar = OxmlElement("w:tblCellMar")                 # tight cell padding so tables fit the column
+        for side in ("left", "right"):
+            e = OxmlElement(f"w:{side}"); e.set(qn("w:w"), "50"); e.set(qn("w:type"), "dxa"); mar.append(e)
+        t._tbl.tblPr.append(mar)
         for ci, w in enumerate(widths): t.columns[ci].width = w
         for ri, row in enumerate(rows):
             trPr = t.rows[ri]._tr.get_or_add_trPr(); trPr.append(OxmlElement("w:cantSplit"))
@@ -178,7 +178,6 @@ while i < len(lines):
                 if ri == 0: shade(c, "E6E6E6")
                 if ri < len(rows) - 1: c.paragraphs[0].paragraph_format.keep_with_next = True
         sp = doc.add_paragraph(); sp.paragraph_format.line_spacing = Pt(6)
-        if wide: switch(2)
         continue
     elif line.startswith("!["):
         m = re.match(r"!\[(.*)\]\((.*?)(?: =([\d.]+))?\)\s*$", line)

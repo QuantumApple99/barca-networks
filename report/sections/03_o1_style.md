@@ -1,69 +1,69 @@
-# 3. O1: Did the Two Styles Really Differ?
+# 3. O1: Did the Two Styles Differ?
 
 ## 3.1 Method
 
-For every match I compute five metrics on each team's starting-XI pass network (Section 2.3). I then take **Barcelona's value minus the opponent's** in the same match, which removes anything shared by both teams on the day: pitch, weather, referee, game state.
+For every match I compute five metrics on each team's starting-XI network (Section 2.3) and take **Barcelona's value minus the opponent's**. Differencing within a match removes factors shared by both teams on the day, such as pitch, weather, referee and game state.
 
-| Metric | Plain meaning | Hypothesis | Predicted change, Luis Enrique − Guardiola |
+| Metric | Measures | Hyp. | Predicted (LE − G) |
 |---|---|---|---|
-| M1 Gini of PageRank | How unequal the players' importance is in the passing | H2 | higher |
-| M2 Betweenness centralization | How much play has to go through one bridge player | H1, H2 | higher |
-| M3 Central-midfield triangle share | Share of closed passing triangles formed by central players | H1 | lower |
+| M1 PageRank Gini | Inequality of players' passing importance | H2 | higher |
+| M2 Betweenness centralization | Dependence on one bridge player | H1, H2 | higher |
+| M3 Midfield triangle share | Share of closed passing triangles formed by central players | H1 | lower |
 | M4 Front-line reception share | Share of passes received by the forward line | H2 | higher |
-| M5 Progressive pass share | Share of passes, from outside the team's own defensive 40%, that end ≥ 25% closer to goal | H2 | higher |
+| M5 Progressive pass share | Passes from outside the own defensive 40% that end ≥ 25% closer to goal | H2 | higher |
 
-**The era effect T** is the Luis Enrique minus Guardiola difference in these per-match values. It is estimated *within* six strata (home/away × opponent's final league position 1–4, 5–10, 11–20) and then averaged, so it compares like with like.
+**The era effect T** is the Luis Enrique (LE) minus Guardiola (G) difference in these per-match values. It is estimated *within* the six strata (venue × opponent's final position 1–4, 5–10, 11–20) and then averaged, so that like is compared with like.
 
-- **Significance:** a stratified permutation test (10,000 shuffles of the era labels within strata, two-sided).
-- **Uncertainty:** a stratified bootstrap 95% confidence interval (10,000 resamples).
-- **Multiple testing:** Benjamini–Hochberg [12] across the five metrics.
+- **Significance:** stratified permutation test (10,000 within-stratum shuffles of era labels, two-sided).
+- **Uncertainty:** stratified bootstrap 95% confidence interval (10,000 resamples).
+- **Multiple testing:** Benjamini–Hochberg (BH) [12] across the five metrics.
 
-All of these rules, and the decision rule below, were fixed in writing before any comparison between eras was run.
+These choices, and the decision rule below, were fixed in writing before any era comparison was run.
 
-**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign, and all seven season averages fall on their era's predicted side of the midpoint between the two era means. H1 needs both of its metrics to support it (M2, M3). H2 needs at least three of its four (M1, M2, M4, M5).
+**Decision rule.** A metric *supports* its hypothesis if its BH-adjusted p < 0.05 with the predicted sign and all seven season averages fall on their era's predicted side of the midpoint between the two era means. H1 requires support from both of its metrics (M2, M3); H2 requires at least three of its four (M1, M2, M4, M5).
 
 ## 3.2 Results
 
-| Metric | T (95% CI) | p | p (BH) | Predicted sign? | Season condition |
-|---|---|---|---|---|---|
-| M1 PageRank Gini | −0.035 (−0.051, −0.019) | < 0.001 | < 0.001 | **no, opposite** | fails |
-| M2 Betweenness centralization | −0.080 (−0.113, −0.048) | < 0.001 | < 0.001 | **no, opposite** | fails |
-| M3 Midfield triangle share* | −0.079 (−0.147, −0.012) | 0.024 | 0.030 | yes | fails |
-| M4 Front-line reception share | +0.037 (+0.008, +0.067) | 0.019 | 0.030 | yes | fails |
-| M5 Progressive pass share | +0.009 (−0.006, +0.024) | 0.28 | 0.28 | — | fails |
+| Metric | T (95% CI) | p (BH) | Sign | Seasons |
+|---|---|---|---|---|
+| M1 | −0.035 (−0.051, −0.019) | < 0.001 | **opposite** | fail |
+| M2 | −0.080 (−0.113, −0.048) | < 0.001 | **opposite** | fail |
+| M3* | −0.079 (−0.147, −0.012) | 0.030 | predicted | fail |
+| M4 | +0.037 (+0.008, +0.067) | 0.030 | predicted | fail |
+| M5 | +0.009 (−0.006, +0.024) | 0.28 | — | fail |
 
-\* n = 236 matches; 10 team windows with no qualifying triangle, all short, are excluded from M3 only. All other metrics use n = 246.
+\* n = 236 matches; 10 team windows without a qualifying triangle, all short, are excluded from M3 only. All other metrics use n = 246. Unadjusted p-values are < 0.001, < 0.001, 0.024, 0.019 and 0.28.
 
-The two smallest p-values sit at the permutation floor of 1/10,001: not one of the 10,000 shuffles produced a difference as large. An ordinary regression of each metric on era, home/away and opponent position (HC3 standard errors) gives era coefficients within 0.001 of T for every metric.
+The two smallest p-values lie at the permutation floor of 1/10,001: none of the 10,000 shuffles produced a difference as large as the observed one. An ordinary least-squares regression of each metric on era, venue and opponent position (HC3 standard errors) yields era coefficients within 0.001 of T for every metric.
 
-**Verdict under the pre-registered rule: H1 is not supported; H2 is not supported.** Figure 2 plots T with its confidence interval for each metric, and Appendix Figure A1 shows the seven season means that the season condition uses.
+**Verdict under the pre-registered rule: neither H1 nor H2 is supported.** Figure 2 plots T and its confidence interval for each metric; Appendix Figure A1 shows the season means used by the season condition.
 
-![Figure 2. Era effect T (Luis Enrique minus Guardiola, Barça minus opponent) per metric with 95% bootstrap confidence intervals. The predicted sign is shown for each metric.](../figures/o1_forest.png)
+![Figure 2. Era effect T (Luis Enrique minus Guardiola, Barça minus opponent) for each metric with 95% bootstrap confidence intervals; the predicted sign is indicated for each metric.](../figures/o1_forest.png)
 
-## 3.3 What the results say
+## 3.3 Interpretation
 
-**The concentration hypothesis is reversed.** H2 expected Luis Enrique's Barcelona to channel its passing through fewer players. The data shows the opposite, with the two clearest effects in the study:
-- Guardiola's Barcelona was *more* unequal in passing importance (M1) and *more* dependent on a single bridge player (M2), relative to its opponents.
-- The change comes from Barcelona itself, not the opponents. Barcelona's own PageRank Gini fell from 0.209 to 0.174, and its betweenness centralization from 0.279 to 0.213. Opponents stayed flat: 0.225 → 0.225 and 0.218 → 0.234.
+**The concentration hypothesis is reversed.** H2 predicted that Luis Enrique's Barcelona would channel its passing through fewer players. The data show the opposite, and these are the two largest effects in the study:
+- Relative to its opponents, Guardiola's Barcelona was *more* unequal in passing importance (M1) and *more* dependent on a single bridge player (M2).
+- The change originates with Barcelona rather than its opponents. Barcelona's own PageRank Gini fell from 0.209 to 0.174 and its betweenness centralization from 0.279 to 0.213, whereas the opponents' values were stable (0.225 → 0.225 and 0.218 → 0.234).
 
-**Two predicted shifts appear on average but not season by season.** Under Luis Enrique, a smaller share of Barcelona's passing triangles was central (M3), and more passes reached the forward line (M4), both as predicted. But neither holds in every season:
-- 2014/15, Luis Enrique's first and treble-winning season, still looks like a Guardiola side on both M3 (0.116, above the 0.080 midpoint) and M4 (−0.054, below the −0.040 midpoint).
-- On the Guardiola side, 2009/10 already falls on the Luis Enrique side of the midpoint for M3 (0.053), as does 2008/09 for M4 (+0.002).
+**Two predicted shifts appear on average but not season by season.** Under Luis Enrique a smaller share of Barcelona's passing triangles was central (M3) and more passes reached the forward line (M4), both as predicted, but neither holds in every season:
+- 2014/15, Luis Enrique's first and treble-winning season, still resembles a Guardiola side on both M3 (0.116, above the 0.080 midpoint) and M4 (−0.054, below the −0.040 midpoint).
+- Within the Guardiola era, 2009/10 already falls on the Luis Enrique side of the midpoint for M3 (0.053), as does 2008/09 for M4 (+0.002).
 
-The eras overlap, and the change looks gradual rather than a clean break at the coaching change. Under my rule this means the shift isn't consistent enough to count as support.
+The eras therefore overlap, and the change appears gradual rather than a discrete break at the coaching transition; under the decision rule, the shift is not consistent enough to count as support.
 
-**Progressive passing (M5) did not change.** Relative to opponents, both sides moved the ball forward at similar rates.
+**Progressive passing (M5) did not change.** Relative to their opponents, both sides advanced the ball at similar rates.
 
-## 3.4 Exploratory: who were the hubs?
+## 3.4 Exploratory analysis: identifying the hubs
 
-*This analysis was not pre-registered. It describes the result above and does not test anything.*
+*This analysis was not pre-registered; it describes the result above rather than testing a hypothesis.*
 
-To see where Guardiola-era concentration came from, I recorded which Barcelona starter had the highest PageRank and the highest betweenness in each match.
+To locate the source of the Guardiola-era concentration, I recorded the Barcelona starter with the highest PageRank and the highest betweenness in each match.
 
-| | Guardiola (136 matches) | Luis Enrique (110 matches) |
+| | Guardiola (136) | Luis Enrique (110) |
 |---|---|---|
-| Most frequent top-PageRank player | Xavi: 62% of matches (Iniesta 11%) | Iniesta 18%, Messi 17%, Neymar 10% |
-| Most frequent top-betweenness player | Xavi: 46% (Iniesta 8%) | Mascherano 21%, Alba 16%, Piqué 13% |
-| Mean of each match's highest PageRank | 0.153 | 0.136 |
+| Top PageRank, most often | Xavi 62% (Iniesta 11%) | Iniesta 18%, Messi 17%, Neymar 10% |
+| Top betweenness, most often | Xavi 46% (Iniesta 8%) | Mascherano 21%, Alba 16%, Piqué 13% |
+| Mean of match-max PageRank | 0.153 | 0.136 |
 
-Under Guardiola, the passing network had one dominant hub, Xavi. Under Luis Enrique, the hub role rotated among several players, and Messi became the top PageRank player in 19 matches, up from 3. So "tiki-taka", in these data, means *circulation through a central organizer*, not an evenly shared ball. That is a sharper description than the popular one, and it is consistent with the single-match illustration in my proposal (Figure 1: Gini 0.230 in 2010 vs 0.170 in 2015, with Xavi as the hub).
+Under Guardiola the network had a single dominant hub, Xavi. Under Luis Enrique the hub role rotated among several players, and Messi was the top-PageRank player in 19 matches, up from 3. In these data, then, "tiki-taka" denotes *circulation through a central organizer* rather than an evenly shared ball. This is a sharper characterization than the popular one, and it is consistent with the single-match illustration in the proposal (Figure 1: Gini 0.230 in 2010 vs. 0.170 in 2015, with Xavi as the hub).
