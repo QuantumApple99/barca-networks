@@ -417,7 +417,7 @@ python run_all.py     # optional: rebuild outputs
 
 **Data credit.** Data courtesy of StatsBomb. The event data are StatsBomb Open Data [1], used under StatsBomb's open-data terms, which require work based on the data to credit StatsBomb as the source. League tables were computed from match results published by football-data.co.uk [15].
 
-**Contributions and AI use.** Aniket Panthri is the only author. Generative AI assisted this project, as the course permits with citation. Aniket Panthri chose the question and scope, set the hypotheses and decision rules, directed the analysis, reviewed the generated results and text, and authored the analysis, dashboard and test code, using Claude's skeletons as the starting structure, and is responsible for the submitted work.
+**Contributions and AI use.** Aniket Panthri is the only author. Generative AI assisted this project, as the course permits with citation. Aniket Panthri chose the question and scope, set the hypotheses and decision rules, directed the analysis, reviewed the AI-assisted text and checks, and authored the analysis, dashboard and test code, using Claude's skeletons as the starting structure, and is responsible for the submitted work.
 
 Anthropic Claude (through Claude Code) designed the repository architecture and produced the code skeletons. It also helped with background research for the proposal, wrote the report build scripts (`report/tools/`), helped write and edit this report, designed the video slides, revised the narration, and re-verified the pipeline and headline figures.
 
